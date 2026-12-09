@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="motoGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3b5984" />
+      <stop offset="100%" stop-color="#3a7585" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#motoGrad)" />
+  <g stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(8, 8) scale(2)">
+    <circle cx="5.5" cy="17.5" r="3.5" />
+    <circle cx="18.5" cy="17.5" r="3.5" />
+    <path d="M15 6h3l2 5.5M5.5 17.5L9 10h6l3.5 7.5M9 10l-2-3h3" />
+  </g>
+</svg>

@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MotoExpert AI — Sistem Pakar Diagnosis Sepeda Motor</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/>
+          <path d="M15 6h3l2 5.5M5.5 17.5L9 10h6l3.5 7.5M9 10l-2-3h3"/>
+        </svg>
+      </div>
+      <div>
+        <h1>MotoExpert AI</h1>
+        <p>Sistem Pakar • Vercel + Supabase</p>
+      </div>
+    </div>
+
+    <nav class="nav-group" aria-label="Menu utama">
+      <button id="nav-fc" class="nav-btn active" onclick="pindahHalaman('fc', this)"><span>⚡</span> Diagnosis</button>
+      <button id="nav-bc" class="nav-btn" onclick="pindahHalaman('bc', this)"><span>🎯</span> Verifikasi</button>
+      <button id="nav-eval" class="nav-btn" data-admin-only style="display:none;" onclick="pindahHalaman('eval', this)"><span>📊</span> Evaluasi</button>
+      <button id="nav-info" class="nav-btn" data-admin-only style="display:none;" onclick="pindahHalaman('info', this)"><span>🏍️</span> Kendaraan & Aturan</button>
+      <button id="nav-riwayat" class="nav-btn" onclick="pindahHalaman('riwayat', this)"><span>🕒</span> Riwayat</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button id="btn-admin-logout" class="theme-toggle" data-admin-only style="display:none;" onclick="keluarAdmin()">
+        <span>Keluar Admin</span>
+        <span>🔓</span>
+      </button>
+      <button class="theme-toggle" onclick="toggleTema()">
+        <span id="tema-label">Mode Terang</span>
+        <span id="tema-ikon">☀️</span>
+      </button>
+      <div class="meta-pill" id="sidebar-stats">Memuat basis pengetahuan...</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="global-alert" class="global-alert" role="alert"></div>
+
+    <!-- PAGE 1: FORWARD CHAINING -->
+    <section id="page-fc" class="page active">
+      <div class="page-header no-print">
+        <div>
+          <h2>Diagnosis Awal Masalah Sepeda Motor</h2>
+          <p>Pilih model kendaraan dari database, centang gejala yang dialami, lalu jalankan inferensi Forward Chaining secara real-time.</p>
+        </div>
+      </div>
+
+      <div class="section-card no-print">
+        <div class="section-title">
+          <h3><span class="step-num">1</span> Pilih Model Sepeda Motor</h3>
+          <button type="button" id="btn-ganti-model" class="btn-secondary btn-sm" style="display:none;" onclick="bukaPilihanModel()">
+            🔄 Ganti Model
+          </button>
+        </div>
+        <div class="brand-filter-bar" id="brand-filter-bar"></div>
+        <div class="model-grid" id="model-grid"></div>
+        <div id="model-focused-view" style="display:none;"></div>
+        <div class="manual-banner" id="manual-banner"></div>
+      </div>
+
+      <div class="section-card no-print">
+        <div class="section-title">
+          <h3><span class="step-num">2</span> Pilih Gejala yang Dialami (Ya/Tidak Adaptif)</h3>
+          <input type="text" id="cari-gejala" class="search-input" placeholder="Cari gejala (misal: brebet, rem, aki, kode 12)..." oninput="renderGejala()" />
+        </div>
+        <div class="cat-bar" id="cat-bar"></div>
+        <div class="symptom-list" id="symptom-list"></div>
+        <div class="action-row">
+          <button id="btn-proses-diag" class="btn-primary" onclick="prosesDiagnosis()">⚡ Proses Diagnosis Sekarang</button>
+          <button class="btn-secondary" onclick="resetGejala()">Reset Pilihan</button>
+          <span style="font-size:13px; color:var(--muted)" id="counter-gejala">0 gejala dipilih</span>
+        </div>
+      </div>
+
+      <div id="hasil-wrapper" style="display:none;">
+        <div id="hasil-card" class="section-card">
+          <div class="section-title">
+            <h3><span class="step-num">3</span> Hasil Diagnosis, Pengecekan Awal & Jejak Aturan</h3>
+            <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="btn-salin-hasil" class="btn-secondary btn-sm" onclick="salinRingkasan()">📋 Salin Ringkasan</button>
+              <button class="btn-secondary btn-sm" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+            </div>
+          </div>
+          <div id="hasil-model-banner" class="manual-banner" style="margin-top:0; margin-bottom:14px;"></div>
+          <div class="metrics-row" id="hasil-metrics"></div>
+          <div id="hasil-cards"></div>
+          <div class="disclaimer-box">
+            <strong>Disclaimer:</strong> Hasil ini merupakan <em>diagnosis awal</em> berbasis sistem pakar untuk membantu pengecekan mandiri dan komunikasi dengan mekanik, bukan pengganti pemeriksaan fisik langsung di bengkel resmi.
+          </div>
+          <div style="margin-top:16px;">
+            <div style="font-size:12.5px; font-weight:700; color:var(--muted); margin-bottom:8px;">JEJAK ATURAN (RULE TRACE — FORWARD CHAINING)</div>
+            <div class="trace-terminal" id="hasil-trace"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: BACKWARD CHAINING -->
+    <section id="page-bc" class="page">
+      <div class="page-header">
+        <div>
+          <h2>Verifikasi Hipotesis (Backward Chaining)</h2>
+          <p>Hipotesis dan pertanyaan otomatis difilter mengikuti fitur model sepeda motor yang kamu pilih.</p>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><h3><span class="step-num">1</span> Pilih Model & Hipotesis Kerusakan</h3></div>
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div class="form-field">
+            <label for="bc-model-select">Model Sepeda Motor Aktif</label>
+            <select id="bc-model-select" class="select-modern" onchange="gantiModelDariBackward(this.value)"></select>
+          </div>
+          <div class="form-field">
+            <label for="bc-select">Hipotesis Kerusakan Relevan</label>
+            <select id="bc-select" class="select-modern"></select>
+          </div>
+        </div>
+        <button id="btn-mulai-bc" class="btn-primary" onclick="mulaiBackward()">🎯 Mulai Verifikasi</button>
+
+        <div id="bc-stage" class="question-stage" style="display:none;">
+          <div style="font-size:12px; color:var(--accent-text); font-weight:700; margin-bottom:6px;" id="bc-progress">PERTANYAAN VERIFIKASI</div>
+          <h4 id="bc-question">...</h4>
+          <div id="bc-buttons" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+            <button id="btn-bc-ya" class="btn-yes" onclick="jawabBackward(true)">✓ YA, Gejala Ini Terjadi</button>
+            <button id="btn-bc-tidak" class="btn-no" onclick="jawabBackward(false)">✕ TIDAK</button>
+          </div>
+        </div>
+
+        <div id="bc-verdict" style="margin-top:14px;"></div>
+
+        <div style="margin-top:16px;">
+          <div style="font-size:12.5px; font-weight:700; color:var(--muted); margin-bottom:8px;">JEJAK PENELUSURAN (BACKWARD TRACE)</div>
+          <div class="trace-terminal" id="bc-trace">Pilih hipotesis di atas lalu klik "Mulai Verifikasi".</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: EVALUASI -->
+    <section id="page-eval" class="page">
+      <div class="page-header">
+        <div>
+          <h2>Evaluasi Otomatis Kasus Uji</h2>
+          <p>Membandingkan keluaran sistem pakar terhadap penilaian mekanik pada tabel <code>kasus_uji</code>.</p>
+        </div>
+        <button id="btn-eval-reload" class="btn-primary" onclick="muatEvaluasi(true)">🔄 Jalankan Ulang Evaluasi</button>
+      </div>
+
+      <div class="metrics-row" id="eval-kpis"></div>
+
+      <div class="section-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th><th>Tipe</th><th>Model Motor</th><th>Gejala</th>
+                <th>Output Sistem</th><th>Acuan Mekanik</th><th>Status</th><th>Waktu</th>
+              </tr>
+            </thead>
+            <tbody id="eval-tbody">
+              <tr><td colspan="8" style="color:var(--muted);">Membuka tab Evaluasi akan memuat hasil pengujian otomatis...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="eval-detail" class="manual-banner" style="margin-top:16px;">
+          Klik salah satu baris kasus uji di atas untuk melihat jejak aturan dan catatan mekanik.
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: DATA KENDARAAN (CRUD SUPABASE) & BASIS ATURAN -->
+    <section id="page-info" class="page">
+      <div class="page-header">
+        <div>
+          <h2>Data Kendaraan (Supabase) & Basis Aturan</h2>
+          <p id="info-source-desc">Memuat sumber data...</p>
+        </div>
+      </div>
+
+      <div class="metrics-row" id="info-kpis"></div>
+
+      <div id="card-crud-model" class="section-card">
+        <div class="section-title">
+          <h3 id="form-model-title">➕ Tambah / Ubah Data Kendaraan (Supabase)</h3>
+          <button class="btn-secondary btn-sm" onclick="resetFormModel()">Reset Form</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="f-id">ID Model (misal: M09)</label>
+            <input id="f-id" class="form-input" placeholder="M09" />
+          </div>
+          <div class="form-field">
+            <label for="f-nama">Nama Model Motor</label>
+            <input id="f-nama" class="form-input" placeholder="Honda Stylo 160" />
+          </div>
+          <div class="form-field">
+            <label for="f-merek">Merek</label>
+            <input id="f-merek" class="form-input" placeholder="Honda / Yamaha / Suzuki" />
+          </div>
+          <div class="form-field">
+            <label for="f-transmisi">Tipe Transmisi</label>
+            <select id="f-transmisi" class="select-modern" onchange="sinkronFiturDariForm()">
+              <option value="matic_cvt">Matic CVT</option>
+              <option value="bebek_manual">Bebek Manual</option>
+              <option value="sport_manual">Sport Manual</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="f-pendingin">Sistem Pendingin</label>
+            <select id="f-pendingin" class="select-modern" onchange="sinkronFiturDariForm()">
+              <option value="udara">Pendingin Udara</option>
+              <option value="radiator">Radiator (Cairan)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="f-ref1">Referensi Buku 1 (Pemilik)</label>
+            <input id="f-ref1" class="form-input" placeholder="Buku Pedoman Pemilik..." />
+          </div>
+          <div class="form-field">
+            <label for="f-ref2">Referensi Buku 2 (Reparasi)</label>
+            <input id="f-ref2" class="form-input" placeholder="Buku Pedoman Reparasi..." />
+          </div>
+          <div id="pin-field-wrap" class="form-field" style="display:none;">
+            <label for="f-admin-pin">PIN Admin (Otomatis dari Sesi Login)</label>
+            <input id="f-admin-pin" type="password" class="form-input" placeholder="Masukkan ADMIN_PIN" />
+          </div>
+        </div>
+        <div style="font-size:11.5px; font-weight:700; color:var(--muted);">Fitur Kendaraan (otomatis sinkron dengan pilihan Radiator & Transmisi):</div>
+        <div class="fitur-grid" id="fitur-checkboxes"></div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button class="btn-primary" onclick="simpanModelMotor()" id="btn-simpan-model">💾 Simpan ke Supabase</button>
+          <span id="model-form-mode" style="font-size:12px; color:var(--muted);">Mode: Tambah Baru</span>
+        </div>
+        <div id="model-form-msg" class="status-msg"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><h3>Daftar Model Kendaraan di Database</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Model Motor</th><th>Transmisi</th><th>Pendingin</th><th>Fitur</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="info-models-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">
+          <h3>Daftar Lengkap Aturan Inferensi (IF - THEN)</h3>
+          <input type="text" id="cari-aturan" class="search-input" placeholder="Filter aturan (misal: R21, D07, F01)..." oninput="renderTabelAturan()" />
+        </div>
+        <div class="table-wrap" style="max-height:380px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr><th>Rule</th><th>Level</th><th>Kondisi (IF)</th><th>Kesimpulan (THEN)</th><th>Deskripsi</th></tr>
+            </thead>
+            <tbody id="info-rules-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: RIWAYAT DIAGNOSIS -->
+    <section id="page-riwayat" class="page">
+      <div class="page-header">
+        <div>
+          <h2>Riwayat Diagnosis (Supabase Log)</h2>
+          <p>Setiap sesi diagnosis Forward Chaining (minimal 1 gejala) otomatis tersimpan ke tabel <code>riwayat_diagnosis</code>.</p>
+        </div>
+        <button id="btn-riwayat-reload" class="btn-primary" onclick="muatRiwayat()">🔄 Muat Ulang</button>
+      </div>
+      <div class="section-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Waktu</th><th>Model Motor</th><th>Gejala Dipilih</th><th>Hasil Diagnosis</th><th>Durasi</th></tr>
+            </thead>
+            <tbody id="riwayat-tbody">
+              <tr><td colspan="5" style="color:var(--muted);">Membuka tab Riwayat akan memuat log diagnosis terbaru...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="admin-login-modal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="admin-modal-title">🔒 Login Admin</h3>
+        <button type="button" class="modal-close" onclick="tutupModalAdmin()" aria-label="Tutup">✕</button>
+      </div>
+      <p class="modal-desc">Masukkan PIN Admin untuk membuka menu Evaluasi serta manajemen Kendaraan &amp; Aturan.</p>
+      <form id="admin-login-form" onsubmit="submitLoginAdmin(event)">
+        <div class="form-field" id="admin-modal-pin-wrap" style="margin-bottom:14px;">
+          <label for="admin-modal-pin">PIN Admin</label>
+          <input id="admin-modal-pin" type="password" class="form-input" placeholder="Masukkan PIN Admin..." autocomplete="current-password" />
+        </div>
+        <div id="admin-modal-err" class="status-msg" style="margin-top:0; margin-bottom:12px;"></div>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn-secondary" onclick="tutupModalAdmin()">Batal</button>
+          <button type="submit" id="btn-submit-admin" class="btn-primary">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="db-toast" class="db-toast" role="status" aria-live="polite"></div>
+
+<script>
+  const SEMUA_FITUR = [
+    'pgm_fi', 'blue_core', 'blue_core_vva', 'cvt', 'radiator',
+    'smart_key', 'y_connect', 'kode_error_yamaha',
+    'standar_samping_switch', 'rem_tromol_belakang', 'rem_cakram_belakang',
+    'rantai_manual', 'kopling_ganda'
+  ];
+
+  let appData = null;
+  let isAdmin = false;
+  let adminPin = '';
+  let selectedModelId = null;
+  let selectedBrand = 'ALL';
+  let isModelFocused = false;
+  let relevantDiagnosisIds = [];
+  let activeCategories = new Set();
+  let selectedSymptoms = new Set();
+  let currentSymptoms = [];
+  let bcFakta = {};
+  let bcCurrentSymptom = null;
+  let evalCache = [];
+  let evalLoaded = false;
+  let riwayatLoaded = false;
+  let editingModelId = null;
+  let lastDiagnosisResult = null;
+
+  /* --- UTILITAS KEAMANAN (XSS), FETCH, LOADING, LABEL KODE, TEMA --- */
+
+  function escapeHtml(val) {
+    return String(val ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  function tampilAlert(pesan, tipe = 'err') {
+    const el = document.getElementById('global-alert');
+    el.className = `global-alert ${tipe}`;
+    el.textContent = pesan;
+    el.style.display = 'block';
+    clearTimeout(window._alertTimer);
+    window._alertTimer = setTimeout(() => { el.style.display = 'none'; }, 5500);
+  }
+
+  async function apiFetch(url, options = {}) {
+    const res = await fetch(url, options);
+    let data = {};
+    try { data = await res.json(); } catch (_) { data = {}; }
+    if (!res.ok) {
+      throw new Error(data.error || `Permintaan gagal (HTTP ${res.status})`);
+    }
+    return data;
+  }
+
+  function setButtonLoading(btn, isLoading, loadingLabel) {
+    if (!btn) return;
+    if (isLoading) {
+      if (!btn.dataset.origText) btn.dataset.origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = loadingLabel;
+    } else {
+      btn.disabled = false;
+      if (btn.dataset.origText) btn.textContent = btn.dataset.origText;
+    }
+  }
+
+  function labelKodeSingkat(kode) {
+    if (!appData) return kode;
+    if (appData.diagnoses && appData.diagnoses[kode]) {
+      return appData.diagnoses[kode].nama;
+    }
+    if (appData.gejala_map && appData.gejala_map[kode]) {
+      const txt = appData.gejala_map[kode];
+      return txt.length > 68 ? txt.slice(0, 65) + '...' : txt;
+    }
+    if (appData.fakta_antara && appData.fakta_antara[kode]) {
+      return appData.fakta_antara[kode];
+    }
+    return kode;
+  }
+
+  function renderDaftarKode(listKode, teksKosong = '(kosong)') {
+    if (!listKode || !listKode.length) return `<span style="color:var(--muted)">${escapeHtml(teksKosong)}</span>`;
+    return listKode.map(k =>
+      `<span class="code-label"><code>${escapeHtml(k)}</code> — ${escapeHtml(labelKodeSingkat(k))}</span>`
+    ).join('');
+  }
+
+  function muatTemaTersimpan() {
+    const saved = localStorage.getItem('motoexpert_theme');
+    const tema = saved === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', tema);
+    document.getElementById('tema-label').textContent = tema === 'light' ? 'Mode Gelap' : 'Mode Terang';
+    document.getElementById('tema-ikon').textContent = tema === 'light' ? '🌙' : '☀️';
+  }
+
+  function toggleTema() {
+    const html = document.documentElement;
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('motoexpert_theme', next);
+    document.getElementById('tema-label').textContent = next === 'light' ? 'Mode Gelap' : 'Mode Terang';
+    document.getElementById('tema-ikon').textContent = next === 'light' ? '🌙' : '☀️';
+  }
+
+  /* --- MODE ADMIN --- */
+
+  function updateAdminUI() {
+    document.querySelectorAll('[data-admin-only]').forEach(el => {
+      el.style.display = isAdmin ? '' : 'none';
+    });
+    document.getElementById('admin-label').textContent = isAdmin ? 'Keluar Admin' : 'Masuk Admin';
+    document.getElementById('admin-ikon').textContent = isAdmin ? '🔓' : '🔒';
+
+    const activePage = document.querySelector('.page.active')?.id;
+    if (!isAdmin && (activePage === 'page-eval' || activePage === 'page-info')) {
+      pindahHalaman('fc', document.getElementById('nav-fc'));
+    }
+  }
+
+  async function toggleAdminMode() {
+    if (isAdmin) {
+      isAdmin = false;
+      adminPin = '';
+      evalLoaded = false;
+      sessionStorage.removeItem('motoexpert_admin_pin');
+      updateAdminUI();
+      tampilAlert('Anda telah keluar dari mode Admin.', 'ok');
+      return;
+    }
+
+    let inputPin = '';
+    if (appData && appData.admin_pin_required) {
+      const hasilPrompt = prompt('Masukkan PIN Admin:');
+      if (hasilPrompt === null) return;
+      inputPin = hasilPrompt.trim();
+    }
+
+    try {
+      await apiFetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: inputPin }),
+      });
+      isAdmin = true;
+      adminPin = inputPin;
+      sessionStorage.setItem('motoexpert_admin_pin', inputPin || '__NO_PIN__');
+      updateAdminUI();
+      tampilAlert('Berhasil masuk sebagai Admin.', 'ok');
+    } catch (err) {
+      tampilAlert('Gagal masuk Admin: ' + err.message, 'err');
+    }
+  }
+
+  async function pulihkanSesiAdmin() {
+    const saved = sessionStorage.getItem('motoexpert_admin_pin');
+    if (!saved) {
+      updateAdminUI();
+      return;
+    }
+    const pin = saved === '__NO_PIN__' ? '' : saved;
+    try {
+      await apiFetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin }),
+      });
+      isAdmin = true;
+      adminPin = pin;
+    } catch (_) {
+      sessionStorage.removeItem('motoexpert_admin_pin');
+      isAdmin = false;
+      adminPin = '';
+    }
+    updateAdminUI();
+  }
+
+  /* --- INISIALISASI & NAVIGASI --- */
+
+  async function init() {
+    muatTemaTersimpan();
+    renderFiturCheckboxes();
+    sinkronFiturDariForm();
+    try {
+      await refreshData();
+      await pulihkanSesiAdmin();
+    } catch (err) {
+      tampilAlert('Gagal memuat data awal dari server: ' + err.message, 'err');
+    }
+  }
+
+  async function refreshData() {
+    appData = await apiFetch('/api/info');
+
+    const dbBadge = document.getElementById('db-status');
+    if (appData.data_source === 'supabase') {
+      dbBadge.className = 'db-badge db-supabase';
+      dbBadge.textContent = '🟢 Supabase PostgreSQL';
+      document.getElementById('info-source-desc').textContent =
+        'Seluruh data kendaraan, gejala, aturan, dan diagnosis terhubung langsung ke database Supabase.';
+    } else {
+      dbBadge.className = 'db-badge db-local';
+      dbBadge.textContent = '🟡 JSON Lokal (Fallback)';
+      document.getElementById('info-source-desc').textContent =
+        (appData.warning || 'Mode JSON lokal aktif.') + ' Atur SUPABASE_URL & SUPABASE_ANON_KEY untuk mengaktifkan database.';
+    }
+
+    document.getElementById('pin-field-wrap').style.display = appData.admin_pin_required ? 'block' : 'none';
+    document.getElementById('sidebar-stats').textContent =
+      `${appData.models.length} Model • ${appData.rules.length} Aturan • ${Object.keys(appData.diagnoses).length} Diagnosis`;
+
+    renderModels();
+    isiModelDropdownBackward();
+
+    if (!selectedModelId || !appData.models.some(m => m.id === selectedModelId)) {
+      if (appData.models.length) await pilihModel(appData.models[0].id);
+    } else {
+      await pilihModel(selectedModelId);
+    }
+    renderInfoPage();
+  }
+
+  let lastDbStatus = null;
+  let dbToastTimer = null;
+
+  function tampilToastDb(status, pesan) {
+    if (lastDbStatus === status) return;
+    lastDbStatus = status;
+
+    const toast = document.getElementById('db-toast');
+    if (!toast) return;
+    toast.textContent = pesan;
+    toast.className = `db-toast show ${status}`;
+
+    clearTimeout(dbToastTimer);
+    dbToastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 3500);
+  }
+
+  window.addEventListener('offline', () => {
+    tampilToastDb('error', '🔴 Koneksi internet / database terputus');
+  });
+
+  window.addEventListener('online', () => {
+    refreshData().catch(() => {});
+  });
+
+  /* --- MODE ADMIN (VIA /admin) --- */
+
+  function isAdminRoute() {
+    return /^\/admin\/?$/.test(window.location.pathname);
+  }
+
+  function updateAdminUI() {
+    document.querySelectorAll('[data-admin-only]').forEach(el => {
+      el.style.display = isAdmin ? '' : 'none';
+    });
+
+    const activePage = document.querySelector('.page.active')?.id;
+    if (!isAdmin && (activePage === 'page-eval' || activePage === 'page-info')) {
+      pindahHalaman('fc', document.getElementById('nav-fc'));
+    }
+  }
+
+  function bukaModalAdmin() {
+    const modal = document.getElementById('admin-login-modal');
+    const pinWrap = document.getElementById('admin-modal-pin-wrap');
+    const pinInput = document.getElementById('admin-modal-pin');
+    const errBox = document.getElementById('admin-modal-err');
+
+    errBox.style.display = 'none';
+    pinInput.value = '';
+    const butuhPin = Boolean(appData && appData.admin_pin_required);
+    pinWrap.style.display = butuhPin ? 'block' : 'none';
+    modal.style.display = 'grid';
+
+    if (butuhPin) setTimeout(() => pinInput.focus(), 50);
+  }
+
+  function tutupModalAdmin() {
+    document.getElementById('admin-login-modal').style.display = 'none';
+    if (isAdminRoute()) {
+      history.replaceState(null, '', '/');
+    }
+  }
+
+  async function submitLoginAdmin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-submit-admin');
+    const errBox = document.getElementById('admin-modal-err');
+    const inputPin = (document.getElementById('admin-modal-pin').value || '').trim();
+
+    errBox.style.display = 'none';
+    setButtonLoading(btn, true, '⏳ Memeriksa...');
+
+    try {
+      await apiFetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: inputPin }),
+      });
+      isAdmin = true;
+      adminPin = inputPin;
+      sessionStorage.setItem('motoexpert_admin_pin', inputPin || '__NO_PIN__');
+      updateAdminUI();
+      tutupModalAdmin();
+      tampilAlert('Berhasil masuk sebagai Admin.', 'ok');
+    } catch (err) {
+      errBox.style.display = 'block';
+      errBox.style.background = 'var(--tinggi-bg)';
+      errBox.style.color = 'var(--tinggi-fg)';
+      errBox.textContent = '❌ ' + err.message;
+    } finally {
+      setButtonLoading(btn, false);
+    }
+  }
+
+  function keluarAdmin() {
+    isAdmin = false;
+    adminPin = '';
+    evalLoaded = false;
+    sessionStorage.removeItem('motoexpert_admin_pin');
+    updateAdminUI();
+    tampilAlert('Anda telah keluar dari mode Admin.', 'ok');
+  }
+
+  async function pulihkanSesiAdmin() {
+    const saved = sessionStorage.getItem('motoexpert_admin_pin');
+    if (!saved) {
+      updateAdminUI();
+      return;
+    }
+    const pin = saved === '__NO_PIN__' ? '' : saved;
+    try {
+      await apiFetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin }),
+      });
+      isAdmin = true;
+      adminPin = pin;
+    } catch (_) {
+      sessionStorage.removeItem('motoexpert_admin_pin');
+      isAdmin = false;
+      adminPin = '';
+    }
+    updateAdminUI();
+  }
+
+  /* --- INISIALISASI & NAVIGASI --- */
+
+  async function init() {
+    muatTemaTersimpan();
+    renderFiturCheckboxes();
+    sinkronFiturDariForm();
+    try {
+      await refreshData();
+      await pulihkanSesiAdmin();
+      if (isAdminRoute()) {
+        if (isAdmin) {
+          history.replaceState(null, '', '/');
+        } else {
+          bukaModalAdmin();
+        }
+      }
+    } catch (err) {
+      tampilToastDb('error', '🔴 Koneksi ke server/database terputus');
+      tampilAlert('Gagal memuat data awal dari server: ' + err.message, 'err');
+    }
+  }
+
+  async function refreshData() {
+    try {
+      appData = await apiFetch('/api/info');
+    } catch (err) {
+      tampilToastDb('error', '🔴 Koneksi ke server/database terputus');
+      throw err;
+    }
+
+    if (appData.data_source === 'supabase') {
+      tampilToastDb('supabase', '🟢 Terhubung ke Supabase PostgreSQL');
+      document.getElementById('info-source-desc').textContent =
+        'Seluruh data kendaraan, gejala, aturan, dan diagnosis terhubung langsung ke database Supabase.';
+    } else {
+      tampilToastDb('local', '🟡 Terputus dari Supabase (Mode JSON Lokal)');
+      document.getElementById('info-source-desc').textContent =
+        (appData.warning || 'Mode JSON lokal aktif.') + ' Atur SUPABASE_URL & SUPABASE_ANON_KEY untuk mengaktifkan database.';
+    }
+
+    document.getElementById('pin-field-wrap').style.display = appData.admin_pin_required ? 'block' : 'none';
+    document.getElementById('sidebar-stats').textContent =
+      `${appData.models.length} Model • ${appData.rules.length} Aturan • ${Object.keys(appData.diagnoses).length} Diagnosis`;
+
+    renderModels();
+    isiModelDropdownBackward();
+
+    if (!selectedModelId || !appData.models.some(m => m.id === selectedModelId)) {
+      if (appData.models.length) await pilihModel(appData.models[0].id);
+    } else {
+      await pilihModel(selectedModelId);
+    }
+    renderInfoPage();
+  }
+
+  function pindahHalaman(id, btn) {
+    if ((id === 'eval' || id === 'info') && !isAdmin) {
+      tampilAlert('Halaman ini hanya dapat diakses oleh Admin.', 'warn');
+      return;
+    }
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    btn.classList.add('active');
+    if (id === 'eval' && !evalLoaded) muatEvaluasi(false);
+    if (id === 'riwayat' && !riwayatLoaded) muatRiwayat();
+  }
+
+  /* --- HALAMAN 1: FORWARD CHAINING (FILTER MEREK + FOKUS 1 KENDARAAN) --- */
+
+  function renderBrandFilter() {
+    const bar = document.getElementById('brand-filter-bar');
+    if (!bar || !appData) return;
+    const merekList = [...new Set(appData.models.map(m => m.merek).filter(Boolean))].sort();
+    const opsi = [
+      { id: 'ALL', label: `Semua (${appData.models.length})` },
+      ...merekList.map(merek => ({
+        id: merek,
+        label: `${merek} (${appData.models.filter(x => x.merek === merek).length})`
+      }))
+    ];
+    bar.innerHTML = opsi.map(o => `
+      <button type="button" class="brand-chip ${selectedBrand === o.id ? 'active' : ''}"
+        data-merek="${escapeHtml(o.id)}" onclick="setFilterMerek(this.dataset.merek)">
+        ${escapeHtml(o.label)}
+      </button>
+    `).join('');
+  }
+
+  function setFilterMerek(merek) {
+    selectedBrand = merek;
+    renderModels();
+  }
+
+  function bukaPilihanModel() {
+    isModelFocused = false;
+    renderModels();
+  }
+
+  function renderModels() {
+    const bar = document.getElementById('brand-filter-bar');
+    const grid = document.getElementById('model-grid');
+    const focusedView = document.getElementById('model-focused-view');
+    const btnGanti = document.getElementById('btn-ganti-model');
+
+    const selectedModel = appData.models.find(m => m.id === selectedModelId);
+
+    // Mode fokus 1 kendaraan
+    if (isModelFocused && selectedModel) {
+      bar.style.display = 'none';
+      grid.style.display = 'none';
+      focusedView.style.display = 'block';
+      btnGanti.style.display = 'inline-flex';
+
+      const m = selectedModel;
+      const brandCls = m.merek === 'Honda' ? 'brand-honda' : (m.merek === 'Yamaha' ? 'brand-yamaha' : 'brand-other');
+      const transmisi = m.tipe_transmisi === 'matic_cvt' ? 'Matic CVT' : (m.tipe_transmisi === 'bebek_manual' ? 'Bebek Manual' : 'Sport Manual');
+      const pendingin = m.sistem_pendingin === 'radiator' ? 'Radiator' : 'Pendingin Udara';
+
+      focusedView.innerHTML = `
+        <div class="model-focused-card">
+          <div class="model-focused-info">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="brand-tag ${brandCls}">${escapeHtml(m.merek)}</span>
+              <span class="model-id">${escapeHtml(m.id)}</span>
+            </div>
+            <div class="model-focused-title">${escapeHtml(m.nama)}</div>
+            <div class="model-badges">
+              <span class="chip-mini">${escapeHtml(transmisi)}</span>
+              <span class="chip-mini">${escapeHtml(pendingin)}</span>
+            </div>
+          </div>
+          <button type="button" class="btn-secondary" onclick="bukaPilihanModel()">
+            🔄 Ganti Kendaraan
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    // Mode pilih model (tampilkan filter merek + grid)
+    bar.style.display = 'flex';
+    grid.style.display = 'grid';
+    focusedView.style.display = 'none';
+    btnGanti.style.display = 'none';
+
+    renderBrandFilter();
+
+    const filteredModels = selectedBrand === 'ALL'
+      ? appData.models
+      : appData.models.filter(m => m.merek === selectedBrand);
+
+    if (!filteredModels.length) {
+      grid.innerHTML = `<div style="color:var(--muted); padding:12px;">Tidak ada model untuk merek ini.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filteredModels.map(m => {
+      const brandCls = m.merek === 'Honda' ? 'brand-honda' : (m.merek === 'Yamaha' ? 'brand-yamaha' : 'brand-other');
+      const transmisi = m.tipe_transmisi === 'matic_cvt' ? 'Matic CVT' : (m.tipe_transmisi === 'bebek_manual' ? 'Bebek Manual' : 'Sport Manual');
+      const pendingin = m.sistem_pendingin === 'radiator' ? 'Radiator' : 'Pendingin Udara';
+      return `
+        <button type="button" class="model-card ${m.id === selectedModelId ? 'selected' : ''}"
+          id="mcard-${escapeHtml(m.id)}" data-model-id="${escapeHtml(m.id)}"
+          onclick="pilihModel(this.dataset.modelId, true)">
+          <div class="model-top">
+            <span class="brand-tag ${brandCls}">${escapeHtml(m.merek)}</span>
+            <span class="model-id">${escapeHtml(m.id)}</span>
+          </div>
+          <div class="model-name">${escapeHtml(m.nama)}</div>
+          <div class="model-badges">
+            <span class="chip-mini">${escapeHtml(transmisi)}</span>
+            <span class="chip-mini">${escapeHtml(pendingin)}</span>
+          </div>
+        </button>`;
+    }).join('');
+  }
+
+  async function pilihModel(modelId, focusAfter = false) {
+    selectedModelId = modelId;
+    if (focusAfter) {
+      isModelFocused = true;
+    }
+    renderModels();
+
+    const bcModelSel = document.getElementById('bc-model-select');
+    if (bcModelSel) bcModelSel.value = modelId;
+
+    const m = appData.models.find(x => x.id === modelId);
+    if (!m) return;
+    document.getElementById('manual-banner').innerHTML = `
+      <div><strong>Acuan Buku 1:</strong> ${escapeHtml(m.referensi_buku_1)}</div>
+      <div><strong>Acuan Buku 2:</strong> ${escapeHtml(m.referensi_buku_2)}</div>`;
+
+    try {
+      const data = await apiFetch(`/api/gejala?model_id=${encodeURIComponent(modelId)}`);
+      currentSymptoms = data.gejala || [];
+      relevantDiagnosisIds = data.diagnosis_relevan || Object.keys(appData.diagnoses);
+      activeCategories = new Set((data.kategori || []).map(k => k.id));
+
+      const validIds = new Set(currentSymptoms.map(g => g.id));
+      selectedSymptoms = new Set([...selectedSymptoms].filter(id => validIds.has(id)));
+
+      renderKategori(data.kategori || []);
+      renderGejala();
+      isiDropdownBackward();
+    } catch (err) {
+      tampilAlert('Gagal memuat gejala untuk model ini: ' + err.message, 'err');
+    }
+  }
+
+  function renderKategori(kategoriList) {
+    document.getElementById('cat-bar').innerHTML = kategoriList.map(k => `
+      <button type="button" class="cat-chip ${activeCategories.has(k.id) ? 'active' : ''}"
+        data-cat-id="${escapeHtml(k.id)}" onclick="toggleKategori(this.dataset.catId, this)">
+        ${escapeHtml(k.id)}: ${escapeHtml(k.nama)}
+      </button>`).join('');
+  }
+
+  function toggleKategori(catId, el) {
+    if (activeCategories.has(catId)) { activeCategories.delete(catId); el.classList.remove('active'); }
+    else { activeCategories.add(catId); el.classList.add('active'); }
+    renderGejala();
+  }
+
+  function renderGejala() {
+    const q = (document.getElementById('cari-gejala').value || '').toLowerCase();
+    const list = document.getElementById('symptom-list');
+    const filtered = currentSymptoms.filter(g =>
+      activeCategories.has(g.kategori) &&
+      (g.pertanyaan.toLowerCase().includes(q) || g.id.toLowerCase().includes(q))
+    );
+    if (!filtered.length) {
+      list.innerHTML = `<div style="color:var(--muted); padding:16px;">Tidak ada gejala yang cocok dengan filter aktif.</div>`;
+    } else {
+      list.innerHTML = filtered.map(g => {
+        const checked = selectedSymptoms.has(g.id);
+        return `
+          <button type="button" class="symptom-item ${checked ? 'checked' : ''}"
+            aria-pressed="${checked}" data-gejala-id="${escapeHtml(g.id)}"
+            onclick="toggleGejala(this.dataset.gejalaId)">
+            <div class="check-box">${checked ? '✓' : ''}</div>
+            <div class="sym-text"><span class="sym-code">${escapeHtml(g.id)}</span>${escapeHtml(g.pertanyaan)}</div>
+          </button>`;
+      }).join('');
+    }
+    document.getElementById('counter-gejala').textContent =
+      `${selectedSymptoms.size} gejala dipilih dari ${filtered.length} gejala tampil`;
+  }
+
+  function toggleGejala(gId) {
+    if (selectedSymptoms.has(gId)) selectedSymptoms.delete(gId);
+    else selectedSymptoms.add(gId);
+    renderGejala();
+  }
+
+  function resetGejala() {
+    selectedSymptoms.clear();
+    lastDiagnosisResult = null;
+    document.getElementById('hasil-wrapper').style.display = 'none';
+    renderGejala();
+  }
+
+  function kelasUrgensi(tingkat) {
+    const t = (tingkat || '').toUpperCase();
+    if (t === 'RINGAN') return 'urg-ringan';
+    if (t.includes('TINGGI')) return 'urg-tinggi';
+    return 'urg-sedang';
+  }
+
+  async function prosesDiagnosis() {
+    if (selectedSymptoms.size === 0) {
+      tampilAlert('Pilih minimal 1 gejala terlebih dahulu sebelum memproses diagnosis.', 'warn');
+      return;
+    }
+    const btn = document.getElementById('btn-proses-diag');
+    setButtonLoading(btn, true, '⏳ Memproses...');
+    try {
+      const hasil = await apiFetch('/api/diagnosa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model_id: selectedModelId, gejala_ya: [...selectedSymptoms] }),
+      });
+      lastDiagnosisResult = hasil;
+      if (hasil.riwayat_tersimpan) riwayatLoaded = false;
+
+      const wrap = document.getElementById('hasil-wrapper');
+      wrap.style.display = 'block';
+
+      const m = appData.models.find(x => x.id === selectedModelId);
+      document.getElementById('hasil-model-banner').innerHTML = `
+        <div><strong>Model Kendaraan:</strong> ${escapeHtml(m ? m.nama : selectedModelId)} (${escapeHtml(selectedModelId)})</div>
+        <div><strong>Waktu Pemeriksaan:</strong> ${escapeHtml(new Date().toLocaleString('id-ID'))}</div>`;
+
+      document.getElementById('hasil-metrics').innerHTML = `
+        <div class="metric-card"><div class="metric-label">Gejala Terdeteksi</div><div class="metric-val">${hasil.fakta_awal.length}</div></div>
+        <div class="metric-card"><div class="metric-label">Aturan Terpicu</div><div class="metric-val">${hasil.jejak_aturan.length}</div></div>
+        <div class="metric-card"><div class="metric-label">Iterasi Chaining</div><div class="metric-val">${hasil.iterasi}</div></div>
+        <div class="metric-card"><div class="metric-label">Waktu Inferensi</div><div class="metric-val">${escapeHtml(hasil.waktu_ms)} ms</div></div>`;
+
+      const cards = document.getElementById('hasil-cards');
+      if (hasil.diagnosis.length) {
+        cards.innerHTML = hasil.diagnosis.map(dId => {
+          const d = appData.diagnoses[dId];
+          const steps = d.langkah_pengecekan_awal.map(s => `<li>${escapeHtml(s)}</li>`).join('');
+          return `
+            <div class="diag-card">
+              <div class="urg-badge ${kelasUrgensi(d.tingkat_urgensi)}">URGENSI ${escapeHtml(d.tingkat_urgensi)} • ${escapeHtml(d.saran_bengkel)}</div>
+              <div class="diag-title">[${escapeHtml(dId)}] ${escapeHtml(d.nama)}</div>
+              <div class="diag-cause">${escapeHtml(d.dugaan_penyebab)}</div>
+              <div class="steps-box"><h4>Langkah Pengecekan Awal</h4><ol>${steps}</ol></div>
+              <div style="font-size:12px; color:var(--muted);">Acuan Manual: ${escapeHtml(d.referensi_manual)}</div>
+            </div>`;
+        }).join('');
+      } else if (hasil.dugaan_parsial.length) {
+        cards.innerHTML = `
+          <div class="diag-card">
+            <div class="urg-badge urg-sedang">KETERBATASAN SISTEM • KECOCOKAN PARSIAL</div>
+            <div class="diag-title">Belum ada aturan yang terpenuhi 100%</div>
+            <div class="diag-cause">Gejala yang dimasukkan masih terlalu umum. Berikut dugaan terdekat berdasarkan kecocokan sebagian:</div>
+            ${hasil.dugaan_parsial.map(p => {
+              const d = appData.diagnoses[p.diagnosis_id];
+              return `<div class="steps-box">
+                <h4>[${escapeHtml(p.diagnosis_id)}] ${escapeHtml(d.nama)} — Kecocokan ${escapeHtml(p.skor)}% (${escapeHtml(p.rule_id)})</h4>
+                <div style="font-size:12.5px; margin-bottom:4px;"><strong>Gejala/Fakta Cocok:</strong><br>${renderDaftarKode(p.terpenuhi)}</div>
+                <div style="font-size:12.5px; margin-bottom:4px;"><strong>Belum Terpenuhi:</strong><br>${renderDaftarKode(p.belum_terpenuhi)}</div>
+                <div style="font-size:12.5px; margin-top:4px;"><strong>Saran sementara:</strong> ${escapeHtml(d.saran_bengkel)}</div>
+              </div>`;
+            }).join('')}
+          </div>`;
+      } else {
+        cards.innerHTML = `
+          <div class="diag-card">
+            <div class="urg-badge urg-sedang">DI LUAR CAKUPAN ATURAN</div>
+            <div class="diag-title">Tidak ada aturan yang terpicu</div>
+            <div class="diag-cause">Kombinasi gejala ini belum cocok dengan aturan basis pengetahuan. Disarankan pemeriksaan langsung oleh mekanik.</div>
+          </div>`;
+      }
+
+      const trace = document.getElementById('hasil-trace');
+      trace.innerHTML = hasil.jejak_aturan.length
+        ? hasil.jejak_aturan.map((r, i) => `
+            <div class="trace-step">
+              <div><span class="trace-rule">[${i+1}] Iterasi ${r.iterasi} • ${escapeHtml(r.rule_id)} (Level ${r.level}):</span> IF (${escapeHtml(r.kondisi.join(' AND '))}) THEN <strong>${escapeHtml(r.kesimpulan)}</strong></div>
+              <div class="trace-desc">${escapeHtml(r.deskripsi)}</div>
+            </div>`).join('')
+        : 'Tidak ada aturan yang terpicu sepenuhnya pada sesi ini.';
+      wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (err) {
+      tampilAlert('Gagal memproses diagnosis: ' + err.message, 'err');
+    } finally {
+      setButtonLoading(btn, false);
+    }
+  }
+
+  async function salinRingkasan() {
+    if (!lastDiagnosisResult) return;
+    const m = appData.models.find(x => x.id === lastDiagnosisResult.model_id);
+    const lines = [
+      '=== RINGKASAN DIAGNOSIS AWAL MOTOEXPERT AI ===',
+      `Model Motor : ${m ? m.nama : lastDiagnosisResult.model_id} (${lastDiagnosisResult.model_id})`,
+      `Waktu       : ${new Date().toLocaleString('id-ID')}`,
+      '',
+      'Gejala Dialami:',
+      ...lastDiagnosisResult.fakta_awal.map(g => `- [${g}] ${labelKodeSingkat(g)}`),
+      '',
+    ];
+    if (lastDiagnosisResult.diagnosis.length) {
+      lines.push('Hasil Diagnosis:');
+      lastDiagnosisResult.diagnosis.forEach(dId => {
+        const d = appData.diagnoses[dId];
+        lines.push(`- [${dId}] ${d.nama} (Urgensi: ${d.tingkat_urgensi})`);
+        lines.push(`  Saran: ${d.saran_bengkel}`);
+        d.langkah_pengecekan_awal.forEach((s, i) => lines.push(`  ${i+1}. ${s}`));
+      });
+    } else if (lastDiagnosisResult.dugaan_parsial.length) {
+      lines.push('Dugaan Parsial (Belum 100%):');
+      lastDiagnosisResult.dugaan_parsial.forEach(p => {
+        lines.push(`- [${p.diagnosis_id}] ${appData.diagnoses[p.diagnosis_id].nama} (${p.skor}%)`);
+      });
+    }
+    lines.push('', 'Disclaimer: Diagnosis awal sistem pakar, bukan pengganti pemeriksaan fisik mekanik.');
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      tampilAlert('Ringkasan diagnosis berhasil disalin ke clipboard.', 'ok');
+    } catch (_) {
+      tampilAlert('Browser memblokir salin otomatis. Gunakan tombol Cetak / Simpan PDF.', 'warn');
+    }
+  }
+
+  /* --- HALAMAN 2: BACKWARD CHAINING (TERFILTER SESUAI MODEL) --- */
+
+  function isiModelDropdownBackward() {
+    const sel = document.getElementById('bc-model-select');
+    if (!sel || !appData) return;
+    sel.innerHTML = appData.models.map(m =>
+      `<option value="${escapeHtml(m.id)}">[${escapeHtml(m.id)}] ${escapeHtml(m.nama)}</option>`
+    ).join('');
+    if (selectedModelId) sel.value = selectedModelId;
+  }
+
+  async function gantiModelDariBackward(modelId) {
+    document.getElementById('bc-stage').style.display = 'none';
+    document.getElementById('bc-verdict').innerHTML = '';
+    document.getElementById('bc-trace').textContent = 'Model berubah. Pilih hipotesis relevan lalu klik "Mulai Verifikasi".';
+    await pilihModel(modelId);
+  }
+
+  function isiDropdownBackward() {
+    const ids = relevantDiagnosisIds.length ? relevantDiagnosisIds : Object.keys(appData.diagnoses);
+    document.getElementById('bc-select').innerHTML = ids.map(id => {
+      const d = appData.diagnoses[id];
+      return `<option value="${escapeHtml(id)}">[${escapeHtml(id)}] ${escapeHtml(d.nama)} (${escapeHtml(d.tingkat_urgensi)})</option>`;
+    }).join('');
+  }
+
+  function mulaiBackward() {
+    bcFakta = {};
+    bcCurrentSymptom = null;
+    document.getElementById('bc-verdict').innerHTML = '';
+    langkahBackward();
+  }
+
+  function jawabBackward(val) {
+    if (!bcCurrentSymptom) return;
+    bcFakta[bcCurrentSymptom] = val;
+    bcCurrentSymptom = null;
+    langkahBackward();
+  }
+
+  async function langkahBackward() {
+    const hipotesisId = document.getElementById('bc-select').value;
+    const btn = document.getElementById('btn-mulai-bc');
+    setButtonLoading(btn, true, '⏳ Memverifikasi...');
+    try {
+      const data = await apiFetch('/api/backward', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model_id: selectedModelId,
+          hipotesis_id: hipotesisId,
+          fakta_diketahui: bcFakta,
+        }),
+      });
+      const stage = document.getElementById('bc-stage');
+      if (data.status === 'perlu_input') {
+        bcCurrentSymptom = data.gejala.id;
+        stage.style.display = 'block';
+        document.getElementById('bc-progress').textContent =
+          `MODEL ${selectedModelId} • MEMVERIFIKASI ${hipotesisId} • GEJALA ${data.gejala.id} (TERJAWAB: ${Object.keys(bcFakta).length})`;
+        document.getElementById('bc-question').textContent = data.gejala.pertanyaan;
+        document.getElementById('bc-trace').textContent =
+          `Fakta terjawab: ${JSON.stringify(bcFakta)}\nMenunggu jawaban pengguna untuk [${data.gejala.id}]...`;
+      } else {
+        stage.style.display = 'none';
+        const d = appData.diagnoses[hipotesisId];
+        const terbukti = data.terbukti;
+        document.getElementById('bc-verdict').innerHTML = `
+          <div class="diag-card">
+            <div class="urg-badge ${terbukti ? kelasUrgensi(d.tingkat_urgensi) : 'urg-sedang'}">
+              ${terbukti ? '✓ HIPOTESIS TERBUKTI' : '✕ HIPOTESIS TIDAK TERBUKTI'} • ${Object.keys(bcFakta).length} Pertanyaan • ${escapeHtml(data.waktu_ms)} ms
+            </div>
+            <div class="diag-title">[${escapeHtml(hipotesisId)}] ${escapeHtml(d.nama)}</div>
+            ${terbukti ? `<div class="diag-cause">${escapeHtml(d.dugaan_penyebab)}</div>
+              <div class="steps-box"><h4>Keputusan: ${escapeHtml(d.saran_bengkel)}</h4><ol>${d.langkah_pengecekan_awal.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol></div>`
+              : `<div class="diag-cause">Gejala yang kamu jawab tidak mendukung hipotesis ini pada model motor terpilih.</div>`}
+          </div>`;
+        document.getElementById('bc-trace').innerHTML = data.jejak_backward.map(line =>
+          `<div style="margin-bottom:4px;">${escapeHtml(line).replaceAll(' ', '&nbsp;')}</div>`
+        ).join('');
+      }
+    } catch (err) {
+      tampilAlert('Gagal memverifikasi hipotesis: ' + err.message, 'err');
+    } finally {
+      setButtonLoading(btn, false);
+    }
+  }
+
+  /* --- HALAMAN 3: EVALUASI (LAZY LOAD) --- */
+
+  async function muatEvaluasi(forceRefresh = false) {
+    const btn = document.getElementById('btn-eval-reload');
+    setButtonLoading(btn, true, '⏳ Mengevaluasi...');
+    try {
+      const data = await apiFetch(`/api/evaluasi${forceRefresh ? '?refresh=1' : ''}`, {
+        headers: getAdminHeaders(),
+      });
+      evalCache = data.detail;
+      evalLoaded = true;
+      document.getElementById('eval-kpis').innerHTML = `
+        <div class="metric-card"><div class="metric-label">Total Kasus Uji</div><div class="metric-val">${data.total}</div></div>
+        <div class="metric-card"><div class="metric-label">Kecocokan Mekanik</div><div class="metric-val" style="color:var(--ringan-fg)">${data.cocok}/${data.total} (${data.akurasi.toFixed(1)}%)</div></div>
+        <div class="metric-card"><div class="metric-label">Rata-rata Waktu Inferensi</div><div class="metric-val">${data.rata_waktu_ms.toFixed(3)} ms</div></div>`;
+      document.getElementById('eval-tbody').innerHTML = data.detail.map((item, idx) => `
+        <tr class="clickable" tabindex="0" onclick="lihatDetailEval(${idx})"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();lihatDetailEval(${idx});}">
+          <td><strong>${escapeHtml(item.id)}</strong></td>
+          <td>${escapeHtml(item.tipe_kasus)}</td>
+          <td>${escapeHtml(item.model_nama)}</td>
+          <td>${renderDaftarKode(item.gejala_ya, '(kosong)')}</td>
+          <td>${renderDaftarKode(item.output_sistem, '(tidak ada)')}</td>
+          <td>${renderDaftarKode(item.acuan_mekanik, '(kasus batas)')}</td>
+          <td><span class="${item.sesuai ? 'pill-ok' : 'pill-diff'}">${item.sesuai ? 'COCOK' : 'BEDA'}</span></td>
+          <td>${escapeHtml(item.waktu_ms)} ms</td>
+        </tr>`).join('');
+    } catch (err) {
+      tampilAlert('Gagal memuat evaluasi kasus uji: ' + err.message, 'err');
+    } finally {
+      setButtonLoading(btn, false);
+    }
+  }
+
+  function lihatDetailEval(idx) {
+    const item = evalCache[idx];
+    const parsial = (!item.output_sistem.length && item.dugaan_parsial.length)
+      ? `<br><strong>Dugaan Parsial:</strong> ${item.dugaan_parsial.map(p => `${escapeHtml(p.diagnosis_id)} — ${escapeHtml(labelKodeSingkat(p.diagnosis_id))} (${escapeHtml(p.skor)}%)`).join('; ')}` : '';
+    document.getElementById('eval-detail').innerHTML = `
+      <div><strong>[${escapeHtml(item.id)}] ${escapeHtml(item.judul)}</strong><br>
+      <strong>Aturan Terpicu:</strong> <code>${escapeHtml(item.aturan_terpicu.join(' → ') || '(tidak ada)')}</code>${parsial}<br>
+      <strong>Catatan Mekanik:</strong> ${escapeHtml(item.catatan_mekanik)}</div>`;
+  }
+
+  /* --- HALAMAN 4: CRUD MODEL KENDARAAN (SUPABASE) & ATURAN --- */
+
+  function renderFiturCheckboxes() {
+    document.getElementById('fitur-checkboxes').innerHTML = SEMUA_FITUR.map(f => `
+      <label class="fitur-pill"><input type="checkbox" name="f-fitur" value="${escapeHtml(f)}" /> ${escapeHtml(f)}</label>
+    `).join('');
+  }
+
+  function setFiturChecked(name, val) {
+    const cb = document.querySelector(`input[name="f-fitur"][value="${name}"]`);
+    if (cb) cb.checked = val;
+  }
+
+  function sinkronFiturDariForm() {
+    const pendingin = document.getElementById('f-pendingin').value;
+    const transmisi = document.getElementById('f-transmisi').value;
+    setFiturChecked('radiator', pendingin === 'radiator');
+    if (transmisi === 'matic_cvt') {
+      setFiturChecked('cvt', true);
+      setFiturChecked('rantai_manual', false);
+      setFiturChecked('kopling_ganda', false);
+    } else if (transmisi === 'bebek_manual') {
+      setFiturChecked('cvt', false);
+      setFiturChecked('rantai_manual', true);
+      setFiturChecked('kopling_ganda', true);
+    } else {
+      setFiturChecked('cvt', false);
+      setFiturChecked('rantai_manual', true);
+    }
+  }
+
+  function tampilPesanForm(teks, ok) {
+    const el = document.getElementById('model-form-msg');
+    el.style.display = 'block';
+    el.style.background = ok ? 'var(--ringan-bg)' : 'var(--tinggi-bg)';
+    el.style.color = ok ? 'var(--ringan-fg)' : 'var(--tinggi-fg)';
+    el.textContent = teks;
+  }
+
+  function resetFormModel() {
+    editingModelId = null;
+    ['f-id', 'f-nama', 'f-merek', 'f-ref1', 'f-ref2'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-id').disabled = false;
+    document.getElementById('f-transmisi').value = 'matic_cvt';
+    document.getElementById('f-pendingin').value = 'udara';
+    document.querySelectorAll('input[name="f-fitur"]').forEach(cb => cb.checked = false);
+    sinkronFiturDariForm();
+    document.getElementById('model-form-mode').textContent = 'Mode: Tambah Baru';
+    document.getElementById('model-form-msg').style.display = 'none';
+  }
+
+  function editModel(modelId) {
+    const m = appData.models.find(x => x.id === modelId);
+    if (!m) return;
+    editingModelId = modelId;
+    document.getElementById('f-id').value = m.id;
+    document.getElementById('f-id').disabled = true;
+    document.getElementById('f-nama').value = m.nama;
+    document.getElementById('f-merek').value = m.merek;
+    document.getElementById('f-transmisi').value = m.tipe_transmisi;
+    document.getElementById('f-pendingin').value = m.sistem_pendingin;
+    document.getElementById('f-ref1').value = m.referensi_buku_1 || '';
+    document.getElementById('f-ref2').value = m.referensi_buku_2 || '';
+    const fiturSet = new Set(m.fitur || []);
+    document.querySelectorAll('input[name="f-fitur"]').forEach(cb => cb.checked = fiturSet.has(cb.value));
+    document.getElementById('model-form-mode').textContent = `Mode: Edit ${modelId}`;
+    document.getElementById('card-crud-model').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => document.getElementById('f-nama').focus(), 250);
+  }
+
+  function getAdminHeaders() {
+    const headers = { 'Content-Type': 'application/json' };
+    const pin = adminPin || (document.getElementById('f-admin-pin')?.value || '').trim();
+    if (pin) headers['X-Admin-Pin'] = pin;
+    return headers;
+  }
+
+  async function simpanModelMotor() {
+    const btn = document.getElementById('btn-simpan-model');
+    setButtonLoading(btn, true, '⏳ Menyimpan...');
+    try {
+      const fitur = [...document.querySelectorAll('input[name="f-fitur"]:checked')].map(cb => cb.value);
+      const payload = {
+        id: document.getElementById('f-id').value.trim().toUpperCase(),
+        nama: document.getElementById('f-nama').value.trim(),
+        merek: document.getElementById('f-merek').value.trim(),
+        tipe_transmisi: document.getElementById('f-transmisi').value,
+        sistem_pendingin: document.getElementById('f-pendingin').value,
+        fitur,
+        referensi_buku_1: document.getElementById('f-ref1').value.trim(),
+        referensi_buku_2: document.getElementById('f-ref2').value.trim(),
+      };
+      const isEdit = Boolean(editingModelId);
+      const url = isEdit ? `/api/models?id=${encodeURIComponent(editingModelId)}` : '/api/models';
+      await apiFetch(url, {
+        method: isEdit ? 'PUT' : 'POST',
+        headers: getAdminHeaders(),
+        body: JSON.stringify(payload),
+      });
+      tampilPesanForm(`✓ Data kendaraan ${payload.id || editingModelId} berhasil ${isEdit ? 'diperbarui' : 'ditambahkan'} di Supabase.`, true);
+      resetFormModel();
+      await refreshData();
+    } catch (err) {
+      tampilPesanForm('❌ ' + err.message, false);
+    } finally {
+      setButtonLoading(btn, false);
+    }
+  }
+
+  async function hapusModel(modelId) {
+    if (!confirm(`Hapus model kendaraan ${modelId} dari Supabase?`)) return;
+    try {
+      await apiFetch(`/api/models?id=${encodeURIComponent(modelId)}`, {
+        method: 'DELETE',
+        headers: getAdminHeaders(),
+      });
+      tampilAlert(`Model ${modelId} berhasil dihapus dari Supabase.`, 'ok');
+      await refreshData();
+    } catch (err) {
+      tampilAlert('Gagal menghapus model: ' + err.message, 'err');
+    }
+  }
+
+  function renderInfoPage() {
+    const protectedSet = new Set(appData.protected_model_ids || []);
+    document.getElementById('info-kpis').innerHTML = `
+      <div class="metric-card"><div class="metric-label">Model Motor</div><div class="metric-val">${appData.models.length}</div></div>
+      <div class="metric-card"><div class="metric-label">Gejala Adaptif</div><div class="metric-val">${appData.gejala_count}</div></div>
+      <div class="metric-card"><div class="metric-label">Fakta Antara</div><div class="metric-val">${appData.fakta_antara_count}</div></div>
+      <div class="metric-card"><div class="metric-label">Aturan 2-Level</div><div class="metric-val">${appData.rules.length}</div></div>
+      <div class="metric-card"><div class="metric-label">Diagnosis</div><div class="metric-val">${Object.keys(appData.diagnoses).length}</div></div>`;
+
+    document.getElementById('info-models-tbody').innerHTML = appData.models.map(m => {
+      const isLocked = protectedSet.has(m.id);
+      return `
+        <tr>
+          <td><strong>${escapeHtml(m.id)}</strong></td>
+          <td><strong>${escapeHtml(m.nama)}</strong><br><span style="font-size:11.5px; color:var(--muted)">${escapeHtml(m.merek)}</span></td>
+          <td>${escapeHtml(m.tipe_transmisi.replace('_', ' '))}</td>
+          <td>${escapeHtml(m.sistem_pendingin)}</td>
+          <td><code style="font-size:11.5px;">${escapeHtml((m.fitur || []).join(', '))}</code></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn-secondary btn-sm" data-model-id="${escapeHtml(m.id)}" onclick="editModel(this.dataset.modelId)">Edit</button>
+            ${isLocked
+              ? `<span class="pill-lock" title="Model acuan kasus uji (tidak dapat dihapus)">🔒 Bawaan</span>`
+              : `<button type="button" class="btn-danger btn-sm" data-model-id="${escapeHtml(m.id)}" onclick="hapusModel(this.dataset.modelId)">Hapus</button>`}
+          </td>
+        </tr>`;
+    }).join('');
+    renderTabelAturan();
+  }
+
+  function renderTabelAturan() {
+    const q = (document.getElementById('cari-aturan').value || '').toLowerCase();
+    const filtered = appData.rules.filter(r =>
+      r.id.toLowerCase().includes(q) || r.kesimpulan.toLowerCase().includes(q) ||
+      r.deskripsi.toLowerCase().includes(q) || r.kondisi.join(' ').toLowerCase().includes(q)
+    );
+    document.getElementById('info-rules-tbody').innerHTML = filtered.map(r => `
+      <tr>
+        <td><strong>${escapeHtml(r.id)}</strong></td><td>Level ${r.level}</td>
+        <td><code>${escapeHtml(r.kondisi.join(' AND '))}</code></td>
+        <td><code>${escapeHtml(r.kesimpulan)}</code></td>
+        <td>${escapeHtml(r.deskripsi)}</td>
+      </tr>`).join('');
+  }
+
+  /* --- HALAMAN 5: RIWAYAT DIAGNOSIS (LAZY LOAD + LABEL TERBACA) --- */
+
+  async function muatRiwayat() {
+    const btn = document.getElementById('btn-riwayat-reload');
+    setButtonLoading(btn, true, '⏳ Memuat...');
+    try {
+      const data = await apiFetch('/api/riwayat');
+      riwayatLoaded = true;
+      const tbody = document.getElementById('riwayat-tbody');
+      if (!data.riwayat || !data.riwayat.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Belum ada riwayat diagnosis (hubungkan Supabase dan lakukan diagnosis untuk melihat log).</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.riwayat.map(r => `
+        <tr>
+          <td>${escapeHtml(new Date(r.created_at).toLocaleString('id-ID'))}</td>
+          <td><strong>${escapeHtml(r.model_nama)}</strong> (${escapeHtml(r.model_id)})</td>
+          <td>${renderDaftarKode(r.gejala_ya, '(kosong)')}</td>
+          <td>${renderDaftarKode(r.hasil_diagnosis, '(parsial/kosong)')}</td>
+          <td>${escapeHtml(r.waktu_ms)} ms</td>
+        </tr>`).join('');
+    } catch (err) {
+      tampilAlert('Gagal memuat riwayat diagnosis: ' + err.message, 'err');
+    } finally {
+      setButtonLoading(btn, false);
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

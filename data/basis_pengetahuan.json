@@ -1,0 +1,941 @@
+{
+  "metadata": {
+    "nama_sistem": "Sistem Pakar Diagnosis Awal Masalah Sepeda Motor Mahasiswa",
+    "mata_kuliah": "ILK3107 - Kecerdasan Buatan (S1 Ilmu Komputer USU)",
+    "versi": "1.0.0",
+    "mekanisme_inferensi": [
+      "Forward Chaining (Data-Driven)",
+      "Backward Chaining (Goal-Driven)"
+    ],
+    "sumber_pengetahuan": [
+      "Buku Pedoman Pemilik (Buku 1) & Buku Pedoman Reparasi (Buku 2) PT Astra Honda Motor (BeAT, Vario, Scoopy, PCX 160, Supra X 125 / Revo Fit)",
+      "Buku Pedoman Pemilik (Buku 1) & Service Manual (Buku 2) PT Yamaha Indonesia Motor Manufacturing (NMAX 155, Aerox 155, Mio M3 / Gear 125 / Fazzio)",
+      "Validasi pengetahuan praktis mekanik bengkel sepeda motor"
+    ]
+  },
+  "model_motor": [
+    {
+      "id": "M01",
+      "nama": "Honda BeAT (FI / eSP / Street)",
+      "merek": "Honda",
+      "tipe_transmisi": "matic_cvt",
+      "sistem_pendingin": "udara",
+      "fitur": [
+        "pgm_fi",
+        "cvt",
+        "standar_samping_switch",
+        "rem_tromol_belakang"
+      ],
+      "referensi_buku_1": "Buku Pedoman Pemilik Honda BeAT / BeAT Street (PT Astra Honda Motor)",
+      "referensi_buku_2": "Buku Pedoman Reparasi Honda BeAT PGM-FI / eSP (PT Astra Honda Motor)"
+    },
+    {
+      "id": "M02",
+      "nama": "Honda Vario Series (125 / 150 / 160)",
+      "merek": "Honda",
+      "tipe_transmisi": "matic_cvt",
+      "sistem_pendingin": "radiator",
+      "fitur": [
+        "pgm_fi",
+        "cvt",
+        "radiator",
+        "smart_key",
+        "standar_samping_switch",
+        "rem_tromol_belakang",
+        "rem_cakram_belakang"
+      ],
+      "referensi_buku_1": "Buku Pedoman Pemilik Honda Vario 125 / 150 / 160 (PT Astra Honda Motor)",
+      "referensi_buku_2": "Buku Pedoman Reparasi Honda Vario Series PGM-FI / eSP+ (PT Astra Honda Motor)"
+    },
+    {
+      "id": "M03",
+      "nama": "Honda Scoopy",
+      "merek": "Honda",
+      "tipe_transmisi": "matic_cvt",
+      "sistem_pendingin": "udara",
+      "fitur": [
+        "pgm_fi",
+        "cvt",
+        "smart_key",
+        "standar_samping_switch",
+        "rem_tromol_belakang"
+      ],
+      "referensi_buku_1": "Buku Pedoman Pemilik Honda Scoopy (PT Astra Honda Motor)",
+      "referensi_buku_2": "Buku Pedoman Reparasi Honda Scoopy eSP / PGM-FI (PT Astra Honda Motor)"
+    },
+    {
+      "id": "M04",
+      "nama": "Yamaha NMAX 155",
+      "merek": "Yamaha",
+      "tipe_transmisi": "matic_cvt",
+      "sistem_pendingin": "radiator",
+      "fitur": [
+        "blue_core_vva",
+        "cvt",
+        "radiator",
+        "smart_key",
+        "y_connect",
+        "kode_error_yamaha",
+        "standar_samping_switch",
+        "rem_cakram_belakang"
+      ],
+      "referensi_buku_1": "Buku Pedoman Pemilik Yamaha All New NMAX 155 (PT YIMM)",
+      "referensi_buku_2": "Service Manual Yamaha NMAX 155 Blue Core VVA (PT YIMM)"
+    },
+    {
+      "id": "M05",
+      "nama": "Honda PCX 160",
+      "merek": "Honda",
+      "tipe_transmisi": "matic_cvt",
+      "sistem_pendingin": "radiator",
+      "fitur": [
+        "pgm_fi",
+        "cvt",
+        "radiator",
+        "smart_key",
+        "standar_samping_switch",
+        "rem_cakram_belakang"
+      ],
+      "referensi_buku_1": "Buku Pedoman Pemilik Honda PCX 160 (PT Astra Honda Motor)",
+      "referensi_buku_2": "Buku Pedoman Reparasi Honda PCX 160 eSP+ (PT Astra Honda Motor)"
+    },
+    {
+      "id": "M06",
+      "nama": "Yamaha Aerox 155",
+      "merek": "Yamaha",
+      "tipe_transmisi": "matic_cvt",
+      "sistem_pendingin": "radiator",
+      "fitur": [
+        "blue_core_vva",
+        "cvt",
+        "radiator",
+        "smart_key",
+        "y_connect",
+        "kode_error_yamaha",
+        "standar_samping_switch",
+        "rem_tromol_belakang"
+      ],
+      "referensi_buku_1": "Buku Pedoman Pemilik Yamaha All New Aerox 155 Connected (PT YIMM)",
+      "referensi_buku_2": "Service Manual Yamaha Aerox 155 Blue Core VVA (PT YIMM)"
+    },
+    {
+      "id": "M07",
+      "nama": "Yamaha Mio M3 / Gear 125 / Fazzio",
+      "merek": "Yamaha",
+      "tipe_transmisi": "matic_cvt",
+      "sistem_pendingin": "udara",
+      "fitur": [
+        "blue_core",
+        "cvt",
+        "smart_key",
+        "y_connect",
+        "kode_error_yamaha",
+        "standar_samping_switch",
+        "rem_tromol_belakang"
+      ],
+      "referensi_buku_1": "Buku Pedoman Pemilik Yamaha Mio M3 / Gear 125 / Fazzio Hybrid (PT YIMM)",
+      "referensi_buku_2": "Service Manual Yamaha Matic 125 Blue Core (PT YIMM)"
+    },
+    {
+      "id": "M08",
+      "nama": "Honda Supra X 125 / Revo Fit",
+      "merek": "Honda",
+      "tipe_transmisi": "bebek_manual",
+      "sistem_pendingin": "udara",
+      "fitur": [
+        "pgm_fi",
+        "rantai_manual",
+        "kopling_ganda",
+        "rem_tromol_belakang"
+      ],
+      "referensi_buku_1": "Buku Pedoman Pemilik Honda Supra X 125 FI / Revo Fit (PT Astra Honda Motor)",
+      "referensi_buku_2": "Buku Pedoman Reparasi Honda Supra X 125 / Revo FI (PT Astra Honda Motor)"
+    }
+  ],
+  "kategori_keluhan": [
+    {
+      "id": "K1",
+      "nama": "Mesin Tidak Mau Hidup / Sulit Starter"
+    },
+    {
+      "id": "K2",
+      "nama": "Mesin Brebet / Tarikan Berat / Mati Mendadak"
+    },
+    {
+      "id": "K3",
+      "nama": "Sistem Pengereman"
+    },
+    {
+      "id": "K4",
+      "nama": "Kelistrikan, Aki & Indikator Error"
+    },
+    {
+      "id": "K5",
+      "nama": "Transmisi (CVT / Rantai) & Getaran"
+    },
+    {
+      "id": "K6",
+      "nama": "Sistem Pendinginan / Overheat (Motor Beradiator)",
+      "syarat_fitur": ["radiator"]
+    }
+  ],
+  "gejala": [
+    {
+      "id": "G01",
+      "kategori": "K1",
+      "pertanyaan": "Apakah mesin sama sekali tidak mau hidup saat tombol starter ditekan?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G02",
+      "kategori": "K1",
+      "pertanyaan": "Apakah panel speedometer, lampu utama, dan klakson mati total atau sangat redup?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G03",
+      "kategori": "K1",
+      "pertanyaan": "Apakah standar samping masih dalam posisi turun saat mencoba menyalakan mesin?",
+      "syarat_fitur": ["standar_samping_switch"]
+    },
+    {
+      "id": "G04",
+      "kategori": "K1",
+      "pertanyaan": "Apakah remote Smart Key (keyless) tidak merespons, lampu indikator kunci berkedip, atau kenop kontak tidak bisa diputar?",
+      "syarat_fitur": ["smart_key"]
+    },
+    {
+      "id": "G05",
+      "kategori": "K4",
+      "pertanyaan": "Apakah fitur Y-Connect / alarm aktif dan motor jarang dipakai selama beberapa hari terakhir?",
+      "syarat_fitur": ["y_connect"]
+    },
+    {
+      "id": "G06",
+      "kategori": "K1",
+      "pertanyaan": "Apakah terdengar bunyi 'tek-tek' pelan saat tombol starter ditekan atau dinamo starter berputar sangat lemah?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G07",
+      "kategori": "K1",
+      "pertanyaan": "Apakah starter berputar normal (suara dinamo kuat), tetapi mesin tetap tidak mau menyala?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G08",
+      "kategori": "K1",
+      "pertanyaan": "Apakah indikator bensin kosong (E) atau tidak terdengar suara dengungan pelan (fuel pump) saat kunci kontak diputar ke ON?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G09",
+      "kategori": "K4",
+      "pertanyaan": "Apakah muncul kode error '12' di layar speedometer Yamaha saat mesin mati mendadak atau gagal starter?",
+      "syarat_fitur": ["kode_error_yamaha"]
+    },
+    {
+      "id": "G10",
+      "kategori": "K4",
+      "pertanyaan": "Apakah lampu indikator MIL (ikon mesin kuning PGM-FI) berkedip berpola atau menyala terus saat kontak ON?",
+      "syarat_fitur": ["pgm_fi"]
+    },
+    {
+      "id": "G11",
+      "kategori": "K2",
+      "pertanyaan": "Apakah mesin terasa brebet, tersendat-sendat, atau seperti mau mati saat gas diputar?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G12",
+      "kategori": "K2",
+      "pertanyaan": "Apakah tarikan mesin terasa berat, akselerasi lambat, dan konsumsi bensin terasa lebih boros?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G13",
+      "kategori": "K2",
+      "pertanyaan": "Apakah mesin sering mati mendadak saat berhenti di lampu merah atau saat langsam (idle)?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G14",
+      "kategori": "K2",
+      "pertanyaan": "Apakah motor belum pernah ganti busi atau membersihkan/ganti filter udara selama lebih dari 8.000 km?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G15",
+      "kategori": "K2",
+      "pertanyaan": "Apakah keluhan brebet muncul setelah mengisi bensin (diduga tercampur air/kotoran) atau setelah menerjang hujan deras/banjir?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G16",
+      "kategori": "K2",
+      "pertanyaan": "Apakah keluar asap putih tebal dari knalpot disertai bau oli terbakar?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G17",
+      "kategori": "K3",
+      "pertanyaan": "Apakah rem terasa kurang pakem atau jarak pengereman menjadi lebih panjang dari biasanya?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G18",
+      "kategori": "K3",
+      "pertanyaan": "Apakah tuas rem cakram terasa sangat dalam/empuk (ngelos) atau minyak rem di tabung master berada di bawah garis LOWER?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G19",
+      "kategori": "K3",
+      "pertanyaan": "Apakah terdengar bunyi decitan keras atau gesekan besi kasar saat rem ditekan?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G20",
+      "kategori": "K3",
+      "pertanyaan": "Apakah tuas/pedal rem belakang terasa terlalu dalam (jarak main bebas longgar) pada rem tromol?",
+      "syarat_fitur": ["rem_tromol_belakang"]
+    },
+    {
+      "id": "G21",
+      "kategori": "K3",
+      "pertanyaan": "Apakah lampu indikator ABS menyala terus saat motor melaju di atas 10 km/jam?",
+      "syarat_fitur": ["rem_cakram_belakang"]
+    },
+    {
+      "id": "G22",
+      "kategori": "K4",
+      "pertanyaan": "Apakah lampu utama meredup saat putaran mesin rendah dan klakson terdengar sember/lemah?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G23",
+      "kategori": "K4",
+      "pertanyaan": "Apakah tegangan aki di bawah 12,0 Volt atau usia aki sudah lebih dari 2 tahun?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G24",
+      "kategori": "K4",
+      "pertanyaan": "Apakah lampu sein, klakson, dan speedometer mati mendadak bersamaan setelah hujan atau pemasangan aksesoris?",
+      "syarat_fitur": []
+    },
+    {
+      "id": "G25",
+      "kategori": "K5",
+      "pertanyaan": "Apakah terasa getaran kasar (gredeg) pada bodi/stang saat tarikan awal dari posisi berhenti?",
+      "syarat_fitur": ["cvt"]
+    },
+    {
+      "id": "G26",
+      "kategori": "K5",
+      "pertanyaan": "Apakah terdengar bunyi decitan, klotok-klotok, atau terasa selip dari area bak CVT sebelah kiri belakang?",
+      "syarat_fitur": ["cvt"]
+    },
+    {
+      "id": "G27",
+      "kategori": "K5",
+      "pertanyaan": "Apakah jarak tempuh motor sudah melewati 20.000-24.000 km tanpa pernah mengganti V-Belt?",
+      "syarat_fitur": ["cvt"]
+    },
+    {
+      "id": "G28",
+      "kategori": "K5",
+      "pertanyaan": "Apakah terdengar bunyi berisik/kemeretak dari rantai belakang atau rantai terlihat kendur dan kering?",
+      "syarat_fitur": ["rantai_manual"]
+    },
+    {
+      "id": "G29",
+      "kategori": "K5",
+      "pertanyaan": "Apakah perpindahan gigi terasa keras atau putaran mesin tinggi tetapi laju motor terasa selip/lambat?",
+      "syarat_fitur": ["kopling_ganda"]
+    },
+    {
+      "id": "G30",
+      "kategori": "K6",
+      "pertanyaan": "Apakah lampu indikator suhu mesin (ikon termometer merah) menyala atau berkedip di speedometer?",
+      "syarat_fitur": ["radiator"]
+    },
+    {
+      "id": "G31",
+      "kategori": "K6",
+      "pertanyaan": "Apakah mesin terasa sangat panas tidak wajar dan tenaga tiba-tiba menurun drastis?",
+      "syarat_fitur": ["radiator"]
+    },
+    {
+      "id": "G32",
+      "kategori": "K6",
+      "pertanyaan": "Apakah cairan coolant di tangki cadangan berada di bawah garis LOWER atau ada tetesan cairan di bawah mesin?",
+      "syarat_fitur": ["radiator"]
+    }
+  ],
+  "fakta_antara": {
+    "F01": "Indikasi Gangguan Sistem Kelistrikan & Daya Awal",
+    "F02": "Indikasi Gangguan Pengapian / Pasokan Bahan Bakar",
+    "F03": "Indikasi Gangguan Sistem Injeksi / Sensor Elektronik",
+    "F04": "Indikasi Gangguan Sistem Pengereman Kritis",
+    "F05": "Indikasi Gangguan Sistem Transmisi CVT",
+    "F06": "Indikasi Gangguan Penggerak Rantai / Kopling Motor Bebek",
+    "F07": "Indikasi Overheat Sistem Pendingin Radiator"
+  },
+  "aturan": [
+    {
+      "id": "R01",
+      "level": 1,
+      "kondisi": ["G01", "G02"],
+      "kesimpulan": "F01",
+      "tipe_kesimpulan": "fakta_antara",
+      "deskripsi": "Jika mesin tidak mau hidup DAN panel/lampu mati total/redup -> Indikasi Gangguan Kelistrikan & Daya Awal"
+    },
+    {
+      "id": "R02",
+      "level": 1,
+      "kondisi": ["G01", "G06"],
+      "kesimpulan": "F01",
+      "tipe_kesimpulan": "fakta_antara",
+      "deskripsi": "Jika mesin tidak mau hidup DAN starter berbunyi tek-tek/lemah -> Indikasi Gangguan Kelistrikan & Daya Awal"
+    },
+    {
+      "id": "R03",
+      "level": 1,
+      "kondisi": ["G22", "G23"],
+      "kesimpulan": "F01",
+      "tipe_kesimpulan": "fakta_antara",
+      "deskripsi": "Jika lampu redup/klakson lemah DAN tegangan aki <12V / usia >2 tahun -> Indikasi Gangguan Kelistrikan & Daya Awal"
+    },
+    {
+      "id": "R04",
+      "level": 1,
+      "kondisi": ["G11", "G12"],
+      "kesimpulan": "F02",
+      "tipe_kesimpulan": "fakta_antara",
+      "deskripsi": "Jika mesin brebet DAN tarikan berat/boros -> Indikasi Gangguan Pengapian / Pasokan Bahan Bakar"
+    },
+    {
+      "id": "R05",
+      "level": 1,
+      "kondisi": ["G07", "G08"],
+      "kesimpulan": "F02",
+      "tipe_kesimpulan": "fakta_antara",
+      "deskripsi": "Jika starter kuat tetapi mesin tidak menyala DAN bensin kosong / fuel pump tidak berdengung -> Indikasi Gangguan Pengapian / Pasokan Bahan Bakar"
+    },
+    {
+      "id": "R06",
+      "level": 1,
+      "kondisi": ["G09"],
+      "kesimpulan": "F03",
+      "tipe_kesimpulan": "fakta_antara",
+      "deskripsi": "Jika muncul kode error 12 pada Yamaha -> Indikasi Gangguan Sistem Injeksi / Sensor Elektronik"
+    },
+    {
+      "id": "R07",
+      "level": 1,
+      "kondisi": ["G10"],
+      "kesimpulan": "F03",
+      "tipe_kesimpulan": "fakta_antara",
+      "deskripsi": "Jika lampu MIL PGM-FI berkedip/menyala -> Indikasi Gangguan Sistem Injeksi / Sensor Elektronik"
+    },
+    {
+      "id": "R08",
+      "level": 1,
+      "kondisi": ["G17", "G18"],
+      "kesimpulan": "F04",
+      "tipe_kesimpulan": "fakta_antara",
+      "deskripsi": "Jika rem kurang pakem DAN tuas cakram empuk/minyak rem rendah -> Indikasi Gangguan Sistem Pengereman Kritis"
+    },
+    {
+      "id": "R09",
+      "level": 1,
+      "kondisi": ["G17", "G19"],
+      "kesimpulan": "F04",
+      "tipe_kesimpulan": "fakta_antara",
+      "deskripsi": "Jika rem kurang pakem DAN terdengar decitan/gesekan besi -> Indikasi Gangguan Sistem Pengereman Kritis"
+    },
+    {
+      "id": "R10",
+      "level": 1,
+      "kondisi": ["G25"],
+      "kesimpulan": "F05",
+      "tipe_kesimpulan": "fakta_antara",
+      "deskripsi": "Jika muncul getaran gredeg saat tarikan awal -> Indikasi Gangguan Sistem Transmisi CVT"
+    },
+    {
+      "id": "R11",
+      "level": 1,
+      "kondisi": ["G26"],
+      "kesimpulan": "F05",
+      "tipe_kesimpulan": "fakta_antara",
+      "deskripsi": "Jika terdengar bunyi/selip dari bak CVT -> Indikasi Gangguan Sistem Transmisi CVT"
+    },
+    {
+      "id": "R12",
+      "level": 1,
+      "kondisi": ["G28"],
+      "kesimpulan": "F06",
+      "tipe_kesimpulan": "fakta_antara",
+      "deskripsi": "Jika rantai belakang berisik/kendur/kering -> Indikasi Gangguan Penggerak Rantai / Kopling Motor Bebek"
+    },
+    {
+      "id": "R13",
+      "level": 1,
+      "kondisi": ["G29"],
+      "kesimpulan": "F06",
+      "tipe_kesimpulan": "fakta_antara",
+      "deskripsi": "Jika perpindahan gigi keras atau tenaga selip -> Indikasi Gangguan Penggerak Rantai / Kopling Motor Bebek"
+    },
+    {
+      "id": "R14",
+      "level": 1,
+      "kondisi": ["G30"],
+      "kesimpulan": "F07",
+      "tipe_kesimpulan": "fakta_antara",
+      "deskripsi": "Jika indikator suhu radiator merah menyala/berkedip -> Indikasi Overheat Sistem Pendingin Radiator"
+    },
+    {
+      "id": "R15",
+      "level": 2,
+      "kondisi": ["G01", "G03"],
+      "kesimpulan": "D01",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika mesin tidak mau hidup DAN standar samping masih turun -> Saklar Standar Samping Aktif"
+    },
+    {
+      "id": "R16",
+      "level": 2,
+      "kondisi": ["G01", "G04"],
+      "kesimpulan": "D02",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika mesin tidak mau hidup DAN remote Smart Key tidak merespons -> Gangguan Remote / Baterai Smart Key"
+    },
+    {
+      "id": "R17",
+      "level": 2,
+      "kondisi": ["F01", "G05"],
+      "kesimpulan": "D03",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika Gangguan Kelistrikan Awal DAN fitur Y-Connect/alarm aktif saat jarang dipakai -> Aki Tekor Beban Parasit Y-Connect"
+    },
+    {
+      "id": "R18",
+      "level": 2,
+      "kondisi": ["F01", "G23"],
+      "kesimpulan": "D04",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika Gangguan Kelistrikan Awal DAN tegangan aki <12V / usia >2 tahun -> Aki Lemah atau Soak"
+    },
+    {
+      "id": "R19",
+      "level": 2,
+      "kondisi": ["G02", "G24"],
+      "kesimpulan": "D05",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika kelistrikan mati total DAN mati bersamaan setelah hujan/aksesoris -> Sekring (Fuse) Putus"
+    },
+    {
+      "id": "R20",
+      "level": 2,
+      "kondisi": ["F02", "G08"],
+      "kesimpulan": "D06",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika Gangguan Pasokan BBM DAN indikator bensin E / fuel pump sunyi -> Bensin Habis atau Gangguan Fuel Pump"
+    },
+    {
+      "id": "R21",
+      "level": 2,
+      "kondisi": ["F03", "G09"],
+      "kesimpulan": "D07",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika Gangguan Sensor Elektronik DAN muncul kode error 12 -> Kode Error 12 Yamaha (Soket Spull / Sensor CKP)"
+    },
+    {
+      "id": "R22",
+      "level": 2,
+      "kondisi": ["F03", "G10"],
+      "kesimpulan": "D08",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika Gangguan Sensor Elektronik DAN indikator MIL berkedip -> Malfungsi Sensor Injeksi PGM-FI"
+    },
+    {
+      "id": "R23",
+      "level": 2,
+      "kondisi": ["F02", "G14"],
+      "kesimpulan": "D09",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika Gangguan Pengapian/BBM DAN busi/filter udara belum diganti >8.000 km -> Busi Aus & Filter Udara Kotor"
+    },
+    {
+      "id": "R24",
+      "level": 2,
+      "kondisi": ["G11", "G15"],
+      "kesimpulan": "D10",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika mesin brebet DAN muncul setelah isi bensin/hujan deras -> Kontaminasi Air/Kotoran pada Bahan Bakar"
+    },
+    {
+      "id": "R25",
+      "level": 2,
+      "kondisi": ["G11", "G13"],
+      "kesimpulan": "D11",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika mesin brebet DAN sering mati mendadak saat langsam -> Throttle Body / Sensor Idle Kotor"
+    },
+    {
+      "id": "R26",
+      "level": 2,
+      "kondisi": ["G12", "G16"],
+      "kesimpulan": "D12",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika tarikan berat DAN keluar asap putih tebal berbau oli -> Keausan Ring Piston / Seal Klep"
+    },
+    {
+      "id": "R27",
+      "level": 2,
+      "kondisi": ["F04", "G18"],
+      "kesimpulan": "D13",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika Gangguan Pengereman Kritis DAN tuas cakram empuk/minyak rem rendah -> Minyak Rem Kurang / Masuk Angin / Kebocoran Hidrolik"
+    },
+    {
+      "id": "R28",
+      "level": 2,
+      "kondisi": ["F04", "G19"],
+      "kesimpulan": "D14",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika Gangguan Pengereman Kritis DAN bunyi decitan/gesekan besi -> Kampas Rem Tipis atau Habis"
+    },
+    {
+      "id": "R29",
+      "level": 2,
+      "kondisi": ["G17", "G20"],
+      "kesimpulan": "D15",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika rem kurang pakem DAN jarak main bebas rem tromol belakang longgar -> Setelan Rem Tromol Belakang Longgar"
+    },
+    {
+      "id": "R30",
+      "level": 2,
+      "kondisi": ["G17", "G21"],
+      "kesimpulan": "D16",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika rem kurang pakem DAN indikator ABS menyala terus -> Gangguan Sensor / Sistem ABS"
+    },
+    {
+      "id": "R31",
+      "level": 2,
+      "kondisi": ["F05", "G25"],
+      "kesimpulan": "D17",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika Gangguan CVT DAN getaran gredeg saat tarikan awal -> Kampas & Mangkok Kopling Ganda CVT Kotor"
+    },
+    {
+      "id": "R32",
+      "level": 2,
+      "kondisi": ["F05", "G26", "G27"],
+      "kesimpulan": "D18",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika Gangguan CVT DAN bunyi/selip bak CVT DAN odometer >20.000 km -> V-Belt & Roller CVT Aus"
+    },
+    {
+      "id": "R33",
+      "level": 2,
+      "kondisi": ["F06", "G28"],
+      "kesimpulan": "D19",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika Gangguan Penggerak Bebek DAN rantai kendur/kering -> Rantai Roda Kendur & Kurang Pelumasan"
+    },
+    {
+      "id": "R34",
+      "level": 2,
+      "kondisi": ["F06", "G29"],
+      "kesimpulan": "D20",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika Gangguan Penggerak Bebek DAN gigi keras/tenaga selip -> Kampas Kopling Ganda Motor Bebek Aus"
+    },
+    {
+      "id": "R35",
+      "level": 2,
+      "kondisi": ["F07", "G31"],
+      "kesimpulan": "D21",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika Indikasi Overheat DAN mesin sangat panas serta tenaga drop -> Overheat Mesin Kritis"
+    },
+    {
+      "id": "R36",
+      "level": 2,
+      "kondisi": ["F07", "G32"],
+      "kesimpulan": "D22",
+      "tipe_kesimpulan": "diagnosis",
+      "deskripsi": "Jika Indikasi Overheat DAN cairan coolant rendah/bocor -> Kekurangan atau Kebocoran Cairan Coolant Radiator"
+    }
+  ],
+  "diagnosis": {
+    "D01": {
+      "nama": "Saklar Standar Samping Aktif (Side Stand Switch)",
+      "tingkat_urgensi": "RINGAN",
+      "saran_bengkel": "TIDAK PERLU KE BENGKEL (Tangani Mandiri)",
+      "dugaan_penyebab": "Fitur pengaman Side Stand Switch memutus sistem pengapian/starter karena standar samping masih turun atau saklarnya tersangkut kotoran.",
+      "langkah_pengecekan_awal": [
+        "Naikkan standar samping hingga benar-benar rapat ke atas.",
+        "Pastikan tuas rem kiri atau kanan ditarik penuh saat menekan tombol starter (khusus motor matic).",
+        "Jika standar sudah naik namun tetap tidak menyala, bersihkan area engsel saklar standar samping dari lumpur/debu."
+      ],
+      "referensi_manual": "Buku Pedoman Pemilik (Bab Menyalakan Mesin & Sistem Side Stand Switch)"
+    },
+    "D02": {
+      "nama": "Baterai Remote Smart Key Lemah / Gangguan Sinyal Keyless",
+      "tingkat_urgensi": "RINGAN",
+      "saran_bengkel": "TIDAK PERLU KE BENGKEL (Cek Mandiri Terlebih Dahulu)",
+      "dugaan_penyebab": "Baterai koin (CR2032) di dalam remote Smart Key mulai habis, posisi remote dalam mode OFF (lampu merah), atau terganggu interferensi sinyal (menara pemancar/HP).",
+      "langkah_pengecekan_awal": [
+        "Tekan dan tahan tombol bergambar kunci di remote hingga lampu indikator berubah menjadi hijau (aktif).",
+        "Dekatkan remote ke kenop kontak (jarak <50 cm) dan jauhkan dari ponsel/perangkat elektronik lain.",
+        "Ganti baterai koin CR2032 pada remote atau gunakan Emergency Key / kode ID darurat sesuai buku manual."
+      ],
+      "referensi_manual": "Buku Pedoman Pemilik (Bab Sistem Smart Key / Prosedur Darurat)"
+    },
+    "D03": {
+      "nama": "Aki Tekor Akibat Beban Parasit (Y-Connect / Alarm Aktif)",
+      "tingkat_urgensi": "SEDANG",
+      "saran_bengkel": "DISARANKAN KE BENGKEL (Cas Aki & Cek CCU/Pengisian)",
+      "dugaan_penyebab": "Modul komunikasi Y-Connect (CCU) atau alarm terus menarik arus listrik saat motor parkir berhari-hari hingga tegangan aki turun di bawah batas starter.",
+      "langkah_pengecekan_awal": [
+        "Cek indikator tegangan aki di panel speedometer (normal >= 12,4V saat kontak ON).",
+        "Jika motor memiliki kick starter (misal Mio M3/Gear), coba nyalakan manual dan panaskan 10-15 menit.",
+        "Untuk NMAX/Aerox tanpa kick starter, lakukan pengisian (cas) aki di bengkel dan pertimbangkan menonaktifkan koneksi Y-Connect jika motor sering parkir lama."
+      ],
+      "referensi_manual": "Buku Pedoman Pemilik Yamaha Connected (Bab Baterai & Y-Connect)"
+    },
+    "D04": {
+      "nama": "Aki Lemah / Soak (Kapasitas Penyimpanan Menurun)",
+      "tingkat_urgensi": "SEDANG",
+      "saran_bengkel": "PERLU KE BENGKEL (Pengisian atau Penggantian Aki)",
+      "dugaan_penyebab": "Usia pakai aki kering (MF) sudah mendekati batas (>2 tahun), sel aki melemah, atau sistem pengisian (kiprok/regulator) kurang optimal.",
+      "langkah_pengecekan_awal": [
+        "Periksa kekencangan baut terminal (+) dan (-) aki serta bersihkan kerak putih jika ada.",
+        "Ukur tegangan aki di bengkel (di bawah 12,0V menandakan perlu dicas; jika cepat drop lagi berarti aki perlu diganti).",
+        "Minta mekanik mengecek tegangan pengisian saat mesin hidup (normal 13,5V-14,8V)."
+      ],
+      "referensi_manual": "Buku Pedoman Pemilik & Reparasi (Bab Pemeriksaan Baterai & Sistem Pengisian)"
+    },
+    "D05": {
+      "nama": "Sekring Utama (Fuse) Putus atau Korsleting Ringan",
+      "tingkat_urgensi": "RINGAN-SEDANG",
+      "saran_bengkel": "CEK SEKRING MANDIRI; KE BENGKEL JIKA PUTUS BERULANG",
+      "dugaan_penyebab": "Lonjakan arus atau korsleting ringan akibat air hujan maupun pemasangan aksesoris tambahan menyebabkan sekring pengaman putus.",
+      "langkah_pengecekan_awal": [
+        "Matikan kunci kontak ke posisi OFF.",
+        "Buka kotak sekring (biasanya di dekat kompartemen aki) dan periksa kawat di dalam sekring apakah putus.",
+        "Ganti dengan sekring cadangan berkapasitas Ampere yang SAMA persis (jangan gunakan kawat/alumunium foil). Jika putus lagi, segera bawa ke bengkel."
+      ],
+      "referensi_manual": "Buku Pedoman Pemilik (Bab Penggantian Sekring)"
+    },
+    "D06": {
+      "nama": "Bahan Bakar Habis atau Gangguan Fuel Pump",
+      "tingkat_urgensi": "RINGAN-TINGGI",
+      "saran_bengkel": "CEK TANGKI MANDIRI; KE BENGKEL JIKA BENSIN PENUH",
+      "dugaan_penyebab": "Tangki bahan bakar benar-benar kosong, atau pompa bahan bakar (fuel pump) serta filternya bermasalah sehingga bensin tidak tersalur ke injektor.",
+      "langkah_pengecekan_awal": [
+        "Buka tutup tangki dan pastikan secara visual ketersediaan bahan bakar.",
+        "Putar kontak ke ON dan dengarkan suara dengungan halus 2-3 detik dari area tangki (tanda fuel pump bekerja).",
+        "Jika bensin cukup namun tidak ada suara dengungan, jangan memaksa starter terus-menerus agar aki tidak tekor; bawa ke bengkel untuk cek tekanan fuel pump."
+      ],
+      "referensi_manual": "Buku Pedoman Reparasi (Bab Sistem Bahan Bakar Injeksi)"
+    },
+    "D07": {
+      "nama": "Kode Error 12 Yamaha (Soket Kabel Spull / Crankshaft Position Sensor)",
+      "tingkat_urgensi": "TINGGI",
+      "saran_bengkel": "SEGERA KE BENGKEL (Risiko Soket Meleleh / Korsleting)",
+      "dugaan_penyebab": "Terjadi gangguan sinyal pada Crankshaft Position Sensor (CKP), umumnya akibat soket kabel spull yang kotor, lembap, kendor, atau mulai terbakar pada Yamaha Aerox/NMAX/matic Blue Core.",
+      "langkah_pengecekan_awal": [
+        "Jangan memaksa menyalakan mesin berulang kali karena berisiko memperparah panas pada soket kabel spull.",
+        "Catat kode error '12' yang tampil pada layar speedometer untuk dilaporkan ke mekanik.",
+        "Bawa motor ke bengkel resmi/terpercaya untuk pemeriksaan dan perbaikan soket spull serta sensor CKP."
+      ],
+      "referensi_manual": "Service Manual Yamaha (Tabel Kode Kerusakan 12 - Crankshaft Position Sensor)"
+    },
+    "D08": {
+      "nama": "Malfungsi Sensor Sistem Injeksi PGM-FI (Indikator MIL Berkedip)",
+      "tingkat_urgensi": "TINGGI",
+      "saran_bengkel": "SEGERA KE BENGKEL RESMI / MEMILIKI SCANNER PGM-FI",
+      "dugaan_penyebab": "ECM mendeteksi kegagalan pada salah satu sensor injeksi (seperti sensor O2, TP, EOT/ECT, atau CKP) atau konektor kabel sensor terlepas/tergigit tikus.",
+      "langkah_pengecekan_awal": [
+        "Hitung pola kedipan lampu MIL kuning (kedipan panjang = puluhan, kedipan pendek = satuan) sebagai informasi untuk mekanik.",
+        "Hindari memacu motor dengan kecepatan tinggi saat indikator MIL menyala/berkedip.",
+        "Bawa ke bengkel untuk pembacaan kode DTC menggunakan alat diagnostik (HDS/scanner) dan reset ECM."
+      ],
+      "referensi_manual": "Buku Pedoman Pemilik & Reparasi Honda PGM-FI (Bab Indikator MIL)"
+    },
+    "D09": {
+      "nama": "Busi Kotor/Aus dan Filter Udara Tersumbat",
+      "tingkat_urgensi": "RINGAN-SEDANG",
+      "saran_bengkel": "JADWALKAN SERVIS RUTIN DI BENGKEL",
+      "dugaan_penyebab": "Percikan api busi melemah karena elektroda aus/berkerak serta aliran udara terhambat filter udara kotor sehingga pembakaran tidak sempurna.",
+      "langkah_pengecekan_awal": [
+        "Periksa buku servis untuk melihat kapan terakhir kali busi dan filter udara diganti (rekomendasi umum: busi tiap 8.000 km, filter udara kertas tiap 16.000 km).",
+        "Catatan penting: filter udara tipe kertas basah (viscous) pada motor injeksi modern TIDAK boleh disemprot angin bertekanan tinggi; harus diganti baru.",
+        "Jadwalkan penggantian busi dan filter udara di bengkel."
+      ],
+      "referensi_manual": "Buku Pedoman Pemilik (Bab Jadwal Perawatan Berkala: Busi & Saringan Udara)"
+    },
+    "D10": {
+      "nama": "Kontaminasi Air / Kotoran pada Bahan Bakar atau Injektor",
+      "tingkat_urgensi": "SEDANG-TINGGI",
+      "saran_bengkel": "PERLU KE BENGKEL (Kuras Tangki & Bersihkan Injektor)",
+      "dugaan_penyebab": "Air hujan/banjir atau endapan kotoran BBM masuk ke tangki atau tutup busi (cop busi) basah sehingga proses pembakaran tersendat.",
+      "langkah_pengecekan_awal": [
+        "Jika baru menerjang hujan/banjir, keringkan area tutup busi dan biarkan motor istirahat beberapa menit.",
+        "Jika brebet terjadi tepat setelah mengisi bensin, hindari terus menggeber gas agar injektor tidak tersumbat lebih parah.",
+        "Bawa ke bengkel untuk pengurasan tangki, pemeriksaan filter fuel pump, dan pembersihan injektor."
+      ],
+      "referensi_manual": "Buku Pedoman Reparasi (Bab Troubleshooting Mesin Brebet & Sistem BBM)"
+    },
+    "D11": {
+      "nama": "Throttle Body / Sensor Idle (IACV) Kotor",
+      "tingkat_urgensi": "SEDANG",
+      "saran_bengkel": "JADWALKAN KE BENGKEL (Pembersihan Throttle Body)",
+      "dugaan_penyebab": "Penumpukan kerak karbon pada katup throttle body dan saluran udara langsam (idle) menyebabkan pasokan udara saat putaran rendah tidak stabil.",
+      "langkah_pengecekan_awal": [
+        "Pastikan motor selalu menggunakan bahan bakar sesuai rekomendasi oktan buku manual.",
+        "Hindari menyetel sekrup langsam secara sembarangan pada motor injeksi.",
+        "Bawa ke bengkel untuk servis pembersihan throttle body dan penyetelan/reset idle."
+      ],
+      "referensi_manual": "Buku Pedoman Reparasi (Bab Throttle Body & Sistem Idle)"
+    },
+    "D12": {
+      "nama": "Keausan Ring Piston / Seal Klep (Oli Masuk Ruang Bakar)",
+      "tingkat_urgensi": "TINGGI",
+      "saran_bengkel": "SEGERA KE BENGKEL (Risiko Oli Habis & Mesin Macet)",
+      "dugaan_penyebab": "Oli mesin ikut terbakar di ruang bakar akibat seal klep mengeras, ring piston aus, atau keterlambatan penggantian oli mesin.",
+      "langkah_pengecekan_awal": [
+        "Segera cek ketinggian oli mesin menggunakan dipstick saat motor di standar tengah pada permukaan rata.",
+        "Jangan menempuh perjalanan jauh sebelum volume oli dipastikan aman.",
+        "Segera bawa ke bengkel untuk pemeriksaan kompresi dan kondisi ruang bakar/top overhaul."
+      ],
+      "referensi_manual": "Buku Pedoman Reparasi (Bab Pemeriksaan Oli Mesin & Silinder/Kepala Silinder)"
+    },
+    "D13": {
+      "nama": "Minyak Rem Berkurang / Masuk Angin / Kebocoran Hidrolik",
+      "tingkat_urgensi": "TINGGI",
+      "saran_bengkel": "SEGERA KE BENGKEL (Prioritas Keselamatan Berkendara)",
+      "dugaan_penyebab": "Volume minyak rem di bawah batas aman, terdapat gelembung udara di saluran hidrolik, atau kebocoran pada seal master/kaliper rem.",
+      "langkah_pengecekan_awal": [
+        "Periksa kaca intip tabung minyak rem di dekat tuas rem (pastikan tidak di bawah garis LOWER).",
+        "Cek apakah ada rembesan cairan di sekitar selang rem, kaliper, atau master rem.",
+        "Berkendaralah sangat pelan atau dorong motor ke bengkel terdekat untuk bleeding dan penggantian minyak rem (DOT 3/4 sesuai spesifikasi)."
+      ],
+      "referensi_manual": "Buku Pedoman Pemilik (Bab Pemeriksaan Minyak Rem Cakram)"
+    },
+    "D14": {
+      "nama": "Kampas Rem Sudah Tipis / Habis",
+      "tingkat_urgensi": "TINGGI",
+      "saran_bengkel": "SEGERA KE BENGKEL (Ganti Kampas Rem)",
+      "dugaan_penyebab": "Ketebalan kampas rem telah melewati batas servis sehingga pelat besi kampas mulai bergesekan langsung dengan piringan cakram/tromol.",
+      "langkah_pengecekan_awal": [
+        "Intip ketebalan kampas pada kaliper rem depan atau periksa panah indikator keausan pada rem tromol belakang.",
+        "Jangan menunda penggantian karena dapat merusak piringan cakram/tromol dan membahayakan pengereman.",
+        "Segera ganti kampas rem di bengkel."
+      ],
+      "referensi_manual": "Buku Pedoman Pemilik (Bab Pemeriksaan Keausan Kampas Rem)"
+    },
+    "D15": {
+      "nama": "Setelan Rem Tromol Belakang Terlalu Longgar",
+      "tingkat_urgensi": "RINGAN",
+      "saran_bengkel": "BISA DISETEL MANDIRI (Ke Bengkel Jika Panah Indikator Sudah Mentok)",
+      "dugaan_penyebab": "Kabel/tuas rem tromol belakang meregang seiring pemakaian sehingga jarak main bebas tuas menjadi terlalu dalam.",
+      "langkah_pengecekan_awal": [
+        "Periksa posisi panah indikator keausan rem di roda belakang saat rem ditarik penuh.",
+        "Jika kampas masih tebal, putar mur penyetel rem belakang searah jarum jam secara bertahap hingga jarak main bebas tuas sekitar 10-20 mm.",
+        "Pastikan roda belakang tetap berputar bebas (tidak seret) saat tuas rem dilepas."
+      ],
+      "referensi_manual": "Buku Pedoman Pemilik (Bab Penyetelan Jarak Main Bebas Rem Belakang)"
+    },
+    "D16": {
+      "nama": "Gangguan Sensor Kecepatan / Sistem ABS",
+      "tingkat_urgensi": "TINGGI",
+      "saran_bengkel": "SEGERA KE BENGKEL RESMI",
+      "dugaan_penyebab": "Sensor kecepatan roda (wheel speed sensor) kotor/rusak, kabel sensor putus, atau modulator ABS mengalami gangguan sehingga fitur anti-kunci roda tidak aktif.",
+      "langkah_pengecekan_awal": [
+        "Rem konvensional umumnya masih berfungsi, namun fitur pencegah roda terkunci (ABS) sedang tidak aktif.",
+        "Periksa secara visual apakah ada kotoran tebal/lumpur menempel di piringan sensor (pulser ring) dekat cakram roda.",
+        "Bawa ke bengkel resmi untuk pengecekan kode error ABS."
+      ],
+      "referensi_manual": "Buku Pedoman Pemilik (Bab Indikator Sistem ABS)"
+    },
+    "D17": {
+      "nama": "Kampas & Mangkok Kopling Ganda CVT Kotor (Gredeg)",
+      "tingkat_urgensi": "SEDANG",
+      "saran_bengkel": "JADWALKAN SERVIS CVT DI BENGKEL",
+      "dugaan_penyebab": "Penumpukan debu kampas di dalam rumah kopling ganda (mangkok CVT) menyebabkan permukaan kampas selip sesaat pada tarikan awal.",
+      "langkah_pengecekan_awal": [
+        "Motor masih aman dikendarai dalam jarak dekat menuju kampus/bengkel.",
+        "Hindari menahan gas sambil menekan rem saat berhenti di tanjakan.",
+        "Jadwalkan pembersihan ruang CVT (servis CVT berkala tiap 8.000 km) di bengkel."
+      ],
+      "referensi_manual": "Buku Pedoman Reparasi (Bab Sistem Transmisi CVT / Kopling Sentrifugal)"
+    },
+    "D18": {
+      "nama": "V-Belt & Roller CVT Aus (Risiko Putus di Jalan)",
+      "tingkat_urgensi": "TINGGI",
+      "saran_bengkel": "SEGERA KE BENGKEL (Ganti V-Belt & Cek Roller)",
+      "dugaan_penyebab": "V-Belt sudah retak/melar melewati batas umur pakai (umumnya 24.000 km) dan roller mulai peyang sehingga menimbulkan bunyi serta risiko V-Belt putus mendadak.",
+      "langkah_pengecekan_awal": [
+        "Hindari memacu motor pada kecepatan tinggi atau membawa beban berat.",
+        "Cek catatan kilometer terakhir penggantian V-Belt di buku servis.",
+        "Segera bawa ke bengkel untuk inspeksi dan penggantian paket V-Belt & roller."
+      ],
+      "referensi_manual": "Buku Pedoman Pemilik & Reparasi (Bab Jadwal Penggantian Drive Belt / V-Belt)"
+    },
+    "D19": {
+      "nama": "Rantai Roda Kendur & Kurang Pelumasan (Motor Bebek)",
+      "tingkat_urgensi": "RINGAN",
+      "saran_bengkel": "BISA DITANGANI MANDIRI / SETEL RINGAN DI BENGKEL",
+      "dugaan_penyebab": "Rantai penggerak roda belakang mengendur dan kering akibat pemakaian harian atau air hujan sehingga menimbulkan bunyi berisik dan risiko rantai lepas.",
+      "langkah_pengecekan_awal": [
+        "Cek jarak main bebas (kekenduran) rantai di bagian tengah (standar umumnya 25-35 mm).",
+        "Bersihkan rantai dari kotoran lalu semprotkan pelumas rantai (chain lube) — hindari memakai oli bekas kotor.",
+        "Setel kekencangan rantai secara seimbang kiri-kanan atau minta bantuan bengkel terdekat jika gir sudah terlihat runcing."
+      ],
+      "referensi_manual": "Buku Pedoman Pemilik Honda Supra X 125 / Revo Fit (Bab Rantai Roda)"
+    },
+    "D20": {
+      "nama": "Kampas Kopling Ganda Aus (Motor Bebek)",
+      "tingkat_urgensi": "SEDANG-TINGGI",
+      "saran_bengkel": "PERLU KE BENGKEL (Penyetelan atau Penggantian Kampas Kopling)",
+      "dugaan_penyebab": "Kampas kopling sentrifugal/manual pada motor bebek mulai aus sehingga penyaluran tenaga ke transmisi selip dan perpindahan gigi terasa keras.",
+      "langkah_pengecekan_awal": [
+        "Pastikan volume dan kualitas oli mesin masih baik (oli yang terlalu encer/lama memperparah selip kopling).",
+        "Gunakan oli khusus motor bebek (JASO MA/MA2, bukan oli matic JASO MB).",
+        "Bawa ke bengkel untuk penyetelan kopling atau penggantian kampas kopling."
+      ],
+      "referensi_manual": "Buku Pedoman Reparasi Honda Supra X 125 / Revo (Bab Sistem Kopling)"
+    },
+    "D21": {
+      "nama": "Overheat Mesin Kritis (Sistem Pendingin Cairan)",
+      "tingkat_urgensi": "TINGGI",
+      "saran_bengkel": "DARURAT: MATIKAN MESIN SEGERA & BAWA KE BENGKEL",
+      "dugaan_penyebab": "Suhu mesin melewati ambang aman akibat sirkulasi radiator terhambat, kipas/water pump bermasalah, atau cairan coolant habis.",
+      "langkah_pengecekan_awal": [
+        "SEGERA menepi dan matikan mesin; JANGAN paksakan jalan karena dapat merusak blok/kepala silinder.",
+        "PERINGATAN KESELAMATAN: Jangan pernah membuka tutup radiator saat mesin masih panas (cairan bertekanan dapat menyembur).",
+        "Tunggu mesin benar-benar dingin, periksa tangki cadangan coolant, lalu hubungi bengkel terdekat."
+      ],
+      "referensi_manual": "Buku Pedoman Pemilik (Bab Penanganan Mesin Overheat)"
+    },
+    "D22": {
+      "nama": "Kekurangan atau Kebocoran Cairan Coolant Radiator",
+      "tingkat_urgensi": "TINGGI",
+      "saran_bengkel": "SEGERA KE BENGKEL (Cek Kebocoran Radiator & Selang)",
+      "dugaan_penyebab": "Cairan pendingin (coolant) berkurang drastis karena penguapan berlebih, kebocoran selang/klem, atau seal water pump bocor.",
+      "langkah_pengecekan_awal": [
+        "Tunggu mesin dingin sepenuhnya sebelum melakukan pemeriksaan.",
+        "Tambahkan cairan radiator coolant khusus (bukan air keran biasa) ke tangki cadangan hingga garis UPPER untuk darurat.",
+        "Segera bawa ke bengkel untuk mendeteksi sumber kebocoran pada kisi radiator, selang, atau seal water pump."
+      ],
+      "referensi_manual": "Buku Pedoman Pemilik (Bab Pemeriksaan & Penambahan Cairan Pendingin)"
+    }
+  }
+}

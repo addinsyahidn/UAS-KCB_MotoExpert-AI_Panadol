@@ -1,0 +1,113 @@
+{
+  "deskripsi": "Kumpulan kasus uji untuk evaluasi Sistem Pakar Diagnosis Awal Masalah Sepeda Motor (mencakup 8 model motor fokus + kasus batas/sulit).",
+  "kasus_uji": [
+    {
+      "id": "KU01",
+      "judul": "Kasus Nyata 1 - Honda BeAT tidak mau hidup karena standar samping turun",
+      "tipe_kasus": "kasus_nyata",
+      "model_id": "M01",
+      "gejala_ya": ["G01", "G03"],
+      "penilaian_mekanik": ["D01"],
+      "catatan_mekanik": "Masalah ringan paling umum pada matic Honda di parkiran kampus; cukup naikkan standar samping."
+    },
+    {
+      "id": "KU02",
+      "judul": "Kasus Nyata 2 - Honda Vario 160 indikator suhu merah & coolant bocor",
+      "tipe_kasus": "kasus_nyata",
+      "model_id": "M02",
+      "gejala_ya": ["G30", "G31", "G32"],
+      "penilaian_mekanik": ["D21", "D22"],
+      "catatan_mekanik": "Overheat kritis disertai kebocoran coolant; wajib matikan mesin dan periksa ke bengkel."
+    },
+    {
+      "id": "KU03",
+      "judul": "Kasus Nyata 3 - Honda Scoopy Smart Key tidak merespons",
+      "tipe_kasus": "kasus_nyata",
+      "model_id": "M03",
+      "gejala_ya": ["G01", "G04"],
+      "penilaian_mekanik": ["D02"],
+      "catatan_mekanik": "Baterai remote CR2032 lemah atau mode remote belum hijau."
+    },
+    {
+      "id": "KU04",
+      "judul": "Kasus Nyata 4 - Yamaha NMAX 155 aki tekor karena Y-Connect parkir lama",
+      "tipe_kasus": "kasus_nyata",
+      "model_id": "M04",
+      "gejala_ya": ["G01", "G06", "G05", "G23"],
+      "penilaian_mekanik": ["D03", "D04"],
+      "catatan_mekanik": "Aki drop akibat beban parasit CCU Y-Connect saat motor tidak dipakai berhari-hari."
+    },
+    {
+      "id": "KU05",
+      "judul": "Kasus Nyata 5 - Honda PCX 160 gredeg saat tarikan awal",
+      "tipe_kasus": "kasus_nyata",
+      "model_id": "M05",
+      "gejala_ya": ["G25"],
+      "penilaian_mekanik": ["D17"],
+      "catatan_mekanik": "Penumpukan debu kampas ganda di mangkok CVT; perlu servis CVT."
+    },
+    {
+      "id": "KU06",
+      "judul": "Kasus Nyata 6 - Yamaha Aerox 155 muncul kode error 12",
+      "tipe_kasus": "kasus_nyata",
+      "model_id": "M06",
+      "gejala_ya": ["G01", "G09"],
+      "penilaian_mekanik": ["D07"],
+      "catatan_mekanik": "Gangguan khas soket kabel spull / Crankshaft Position Sensor (Kode 12)."
+    },
+    {
+      "id": "KU07",
+      "judul": "Kasus Nyata 7 - Yamaha Mio M3 / Fazzio rem cakram ngelos & decit",
+      "tipe_kasus": "kasus_nyata",
+      "model_id": "M07",
+      "gejala_ya": ["G17", "G18", "G19"],
+      "penilaian_mekanik": ["D13", "D14"],
+      "catatan_mekanik": "Kampas rem habis sekaligus minyak rem berkurang; bahaya keselamatan."
+    },
+    {
+      "id": "KU08",
+      "judul": "Kasus Nyata 8 - Honda Supra X 125 rantai kendur & kering",
+      "tipe_kasus": "kasus_nyata",
+      "model_id": "M08",
+      "gejala_ya": ["G28"],
+      "penilaian_mekanik": ["D19"],
+      "catatan_mekanik": "Cukup bersihkan, lumasi chain lube, dan setel kekencangan rantai."
+    },
+    {
+      "id": "KU09",
+      "judul": "Kasus Nyata 9 - Honda BeAT brebet & boros belum servis >8.000 km",
+      "tipe_kasus": "kasus_nyata",
+      "model_id": "M01",
+      "gejala_ya": ["G11", "G12", "G14"],
+      "penilaian_mekanik": ["D09"],
+      "catatan_mekanik": "Busi aus dan filter udara kotor menghambat pembakaran."
+    },
+    {
+      "id": "KU10",
+      "judul": "Kasus Nyata 10 - Honda Supra X 125 indikator MIL berkedip",
+      "tipe_kasus": "kasus_nyata",
+      "model_id": "M08",
+      "gejala_ya": ["G10"],
+      "penilaian_mekanik": ["D08"],
+      "catatan_mekanik": "Sensor sistem PGM-FI bermasalah; perlu pengecekan scanner."
+    },
+    {
+      "id": "KU11",
+      "judul": "Kasus Batas 1 - Gejala parsial (hanya mesin brebet tanpa gejala pendukung)",
+      "tipe_kasus": "kasus_batas",
+      "model_id": "M01",
+      "gejala_ya": ["G11"],
+      "penilaian_mekanik": [],
+      "catatan_mekanik": "Keterbatasan sistem: satu gejala tunggal terlalu umum sehingga sistem harus menampilkan dugaan parsial & menyarankan pengecekan lebih lanjut."
+    },
+    {
+      "id": "KU12",
+      "judul": "Kasus Batas 2 - Tidak ada gejala yang dipilih (di luar cakupan basis pengetahuan)",
+      "tipe_kasus": "kasus_batas",
+      "model_id": "M04",
+      "gejala_ya": [],
+      "penilaian_mekanik": [],
+      "catatan_mekanik": "Contoh keluhan di luar basis pengetahuan (misal shockbreaker bocor atau ban benjol); sistem tidak boleh menebak sembarangan."
+    }
+  ]
+}
