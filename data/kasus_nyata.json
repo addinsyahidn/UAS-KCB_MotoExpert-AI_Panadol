@@ -1,0 +1,34 @@
+{
+  "deskripsi": "Kasus nyata dari respons Google Form (respons_form.csv) yang valid dan berada dalam cakupan 8 model, ditambah KU06. Diagnosis bengkel dipakai hanya sebagai kunci evaluasi, bukan data training.",
+  "catatan_data": [
+    "Form berisi 20 respons mentah. Asal pengisi tidak dapat diverifikasi dan sebagian masuk dalam waktu berdekatan; jangan disebut responden independen.",
+    "Nomor baris mengacu ke baris sheet/CSV (baris 1 = header).",
+    "Kolom jarak tempuh banyak yang meragukan (baris 12, 13, 14, 15 bernilai 20, 2, 1000, 2) dan tidak dipakai aturan (aturan hanya memakai G27), sehingga tidak dianalisis.",
+    "Gejala dicatat apa adanya sesuai isian responden, termasuk yang tidak berlaku untuk fitur model (ditandai di gejala_tidak_valid_model)."
+  ],
+  "baris_dikeluarkan": [
+    {"baris_csv": 4, "model": "M02", "alasan": "Tidak valid: G05 (Y-Connect) dan D07 (kode error Yamaha) mustahil untuk Vario; 4 diagnosis sekaligus; jarak tempuh 12 km."},
+    {"baris_csv": 5, "model": "M01", "alasan": "Tidak valid: G04 (smart key) dan D21 (overheat cairan) mustahil untuk BeAT (M01 tanpa smart_key dan radiator)."},
+    {"baris_csv": 6, "model": "M07", "alasan": "Tanpa diagnosis bengkel (Z00)."},
+    {"baris_csv": 20, "model": "M99", "alasan": "Tanpa diagnosis bengkel (Z00)."},
+    {"baris_csv": 11, "model": "M99", "alasan": "Di luar cakupan model; dipindah ke kasus_m99.json."},
+    {"baris_csv": 16, "model": "M99", "alasan": "Di luar cakupan model; dipindah ke kasus_m99.json."},
+    {"baris_csv": 18, "model": "M99", "alasan": "Di luar cakupan model; dipindah ke kasus_m99.json."}
+  ],
+  "kasus": [
+    {"id": "KN02", "baris_csv": 2, "jenis": "kasus_nyata", "model": "M02", "gejala": ["G06", "G11", "G12"], "diagnosis_benar": ["D04"], "didiagnosis_oleh": "Bengkel resmi", "masuk_metrik_utama": true},
+    {"id": "KN03", "baris_csv": 3, "jenis": "kasus_nyata", "model": "M01", "gejala": ["G01", "G02", "G12", "G17", "G23", "G27", "G30"], "diagnosis_benar": ["D04", "D14", "D18"], "didiagnosis_oleh": "Bengkel resmi", "masuk_metrik_utama": true, "gejala_tidak_valid_model": ["G30"], "catatan": "G30 (indikator suhu radiator) tidak mungkin untuk BeAT berpendingin udara. Mesin inferensi tetap menerimanya karena tidak memeriksa fitur model; hasil tidak berubah karena D21 butuh G31."},
+    {"id": "KN07", "baris_csv": 7, "jenis": "kasus_nyata", "model": "M01", "gejala": ["G11", "G12", "G14"], "diagnosis_benar": ["D09"], "didiagnosis_oleh": "Bengkel resmi", "masuk_metrik_utama": true},
+    {"id": "KN08", "baris_csv": 8, "jenis": "kasus_nyata", "model": "M02", "gejala": ["G26", "G27"], "diagnosis_benar": ["D18"], "didiagnosis_oleh": "Bengkel umum", "masuk_metrik_utama": true},
+    {"id": "KN09", "baris_csv": 9, "jenis": "kasus_nyata", "model": "M04", "gejala": ["G06", "G22", "G23"], "diagnosis_benar": ["D04"], "didiagnosis_oleh": "Bengkel resmi", "masuk_metrik_utama": true},
+    {"id": "KN10", "baris_csv": 10, "jenis": "kasus_nyata", "model": "M08", "gejala": ["G28"], "diagnosis_benar": ["D19"], "didiagnosis_oleh": "Mekanik kenalan / teman", "masuk_metrik_utama": true},
+    {"id": "KN12", "baris_csv": 12, "jenis": "kasus_nyata", "model": "M04", "gejala": ["G11"], "diagnosis_benar": ["D09", "D17"], "didiagnosis_oleh": "Bengkel resmi", "masuk_metrik_utama": true, "catatan": "Responden tidak melaporkan gejala CVT, tetapi kunci memuat D17; kemungkinan tidak terjangkau dari gejala yang diisi. Jarak tempuh tercatat 20 km (meragukan)."},
+    {"id": "KN13", "baris_csv": 13, "jenis": "kasus_nyata", "model": "M06", "gejala": ["G17"], "diagnosis_benar": ["D14"], "didiagnosis_oleh": "Mekanik kenalan / teman", "masuk_metrik_utama": true},
+    {"id": "KN14", "baris_csv": 14, "jenis": "kasus_nyata", "model": "M03", "gejala": ["G25", "G26"], "diagnosis_benar": ["D17", "D18"], "didiagnosis_oleh": "Bengkel umum", "masuk_metrik_utama": true},
+    {"id": "KN15", "baris_csv": 15, "jenis": "kasus_nyata", "model": "M05", "gejala": ["G17"], "diagnosis_benar": ["D14"], "didiagnosis_oleh": "Bengkel umum", "masuk_metrik_utama": true},
+    {"id": "KN17", "baris_csv": 17, "jenis": "kasus_nyata", "model": "M03", "gejala": ["G04", "G17", "G18", "G19"], "diagnosis_benar": ["D13", "D14"], "didiagnosis_oleh": "Bengkel resmi", "masuk_metrik_utama": true, "catatan": "Catatan responden: kampas rem dan minyak rem habis."},
+    {"id": "KN19", "baris_csv": 19, "jenis": "kasus_nyata", "model": "M01", "gejala": ["G26"], "diagnosis_benar": ["D18"], "didiagnosis_oleh": "Bengkel resmi", "masuk_metrik_utama": true, "catatan": "Jarak tempuh 10.000 km, di bawah ambang G27 (>20.000 km) yang disyaratkan aturan D18."},
+    {"id": "KN21", "baris_csv": 21, "jenis": "kasus_nyata", "model": "M02", "gejala": ["G01", "G14"], "diagnosis_benar": ["D09"], "didiagnosis_oleh": "Bengkel resmi", "masuk_metrik_utama": true},
+    {"id": "KU06", "baris_csv": null, "jenis": "kasus_nyata", "model": "M06", "gejala": ["G01", "G09"], "diagnosis_benar": ["D07"], "didiagnosis_oleh": "belum terverifikasi (tidak tercatat di kasus_uji.json)", "masuk_metrik_utama": false, "asal": "kasus_uji.json lama (KU06); satu-satunya kasus lama yang dinyatakan terverifikasi oleh tim", "catatan": "Bukan dari form; dilaporkan terpisah dan tidak dihitung dalam metrik 13 kasus."}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "deskripsi": "Respons form dengan model M99 (Lainnya, tidak ada di daftar 8 model). Di luar cakupan sistem; diuji terpisah dan TIDAK masuk akurasi utama. Gejala dijalankan tanpa penyaringan fitur model karena modelnya tidak diketahui.",
+  "kasus": [
+    {"id": "M99-11", "baris_csv": 11, "jenis": "kasus_m99", "model": "M99", "gejala": ["G17", "G19"], "diagnosis_benar": ["D14"], "didiagnosis_oleh": "Bengkel umum"},
+    {"id": "M99-16", "baris_csv": 16, "jenis": "kasus_m99", "model": "M99", "gejala": ["G06", "G14", "G17", "G19", "G31"], "diagnosis_benar": ["D21"], "didiagnosis_oleh": "Mekanik kenalan / teman", "catatan": "Overheat tanpa G30 (indikator suhu); aturan D21 butuh F07 yang hanya berasal dari G30."},
+    {"id": "M99-18", "baris_csv": 18, "jenis": "kasus_m99", "model": "M99", "gejala": ["G23", "G31", "G32"], "diagnosis_benar": ["D04", "D22"], "didiagnosis_oleh": "Bengkel umum", "catatan": "Overheat/coolant tanpa G30; D04 butuh F01 yang tidak terbentuk dari G23 saja."}
+  ]
+}
